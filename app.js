@@ -1,7 +1,7 @@
 {
 /* ---------- stage scaling ---------- */
 const stage=document.getElementById('stage');
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),x=(innerWidth-1920*s)/2;stage.style.height=Math.max(1080,innerHeight/s)+'px';stage.style.transform=`translate(${x}px,0) scale(${s})`;document.documentElement.style.setProperty('--sbw',x+65*s+'px')}
 addEventListener('resize',fit);fit();
 
 /* ---------- icons ---------- */
@@ -144,8 +144,9 @@ function suggestFor(c){const tk=n=>T.findIndex(t=>t[1]===n&&!t[5]);if(c.missed)r
 /* ---------- state ---------- */
 /* ---- colour palettes: every tinted token is turned to the palette's hue in OKLCH, lightness untouched ---- */
 const PALS=[['lime','Lime',null],['graphite','Graphite',{h:150,k:0,g:"#14ea78",gd:"#001c0b",pos:"#06783b"}],['citrus','Citrus',{h:280,k:3.2,hl:105,kl:3.4,hd:285,hd2:300,kd:1.3,g:"#d4ff3a",gd:"#1a2400",pos:"#4b2fd6"}],['harbor','Harbor',{h:258,k:3.2,hl:55,kl:3.2,hd:258,kd:1.2,g:"#ff7a6b",gd:"#330a04",pos:"#1f4fd0"}],['orchid','Orchid',{h:330,k:3.0,hl:235,kl:3.2,hd:330,hd2:250,kd:1.3,g:"#5cd2ff",gd:"#00222e",pos:"#b0186b"}]];
-const PKEEP=new Set(['#ffffff','#000000','#fbbf24','#ffb83f','#ff8f8f','#f58c8c','#ec5d62','#e5484d','#e5261c','#73a0ff','#2f5fd0','#8a5a00','#1a1300','#25d366']);
-const PSKIP=new Set(['--red','--amb','--d-blue','--g','--gr','--gd','--d-pos','--d-rkc','--line']);
+/* '#e8ede9' is the one white of all primary text: it stays neutral in every palette */
+const PKEEP=new Set(['#ffffff','#000000','#e8ede9','#fbbf24','#ffb83f','#ff8f8f','#f58c8c','#ec5d62','#e5484d','#e5261c','#73a0ff','#2f5fd0','#8a5a00','#1a1300','#25d366']);
+const PSKIP=new Set(['--ov','--ga','--red','--amb','--d-blue','--g','--gr','--gd','--d-pos','--d-rkc','--line']);
 const PACC=new Set(['#1a3a28','#204932','#e8fbea']);
 const s2l=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4},l2s=c=>{c=Math.max(0,Math.min(1,c));return Math.round(255*(c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055))};
 function hex2lch(h){const [r,g,b]=[1,3,5].map(i=>s2l(parseInt(h.slice(i,i+2),16)));
@@ -157,21 +158,21 @@ function lch2hex(L,C,H){let r;for(let i=0;i<60;i++){const a=C*Math.cos(H*Math.PI
   r=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
   if(r.every(x=>x>=-.0005&&x<=1.0005))break;C*=.95}
  return '#'+r.map(x=>l2s(x).toString(16).padStart(2,'0')).join('')}
-function palShift(v,p,name=''){let n=0;return v.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g,m=>{let h=m.toLowerCase();if(h.length===4)h='#'+[...h.slice(1)].map(c=>c+c).join('');
+function palShift(v,p,name='',light=false){let n=0;return v.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g,m=>{let h=m.toLowerCase();if(h.length===4)h='#'+[...h.slice(1)].map(c=>c+c).join('');
  if(PKEEP.has(h))return h;const [L,C]=hex2lch(h),hd=p.hd??p.h,hl=p.hl??hd;
  if(PACC.has(h))return lch2hex(L,C,p.ah);
  if(L>.25&&C>.05)return lch2hex(L,C*(p.kd??p.k),name==='--d-page'?[hd,p.hd2??hd][Math.min(n++,1)]:hd);
- if(name.startsWith('--d-')&&L>.5)return lch2hex(L,C*(p.kl??p.k),hl);
+ if((light||name.startsWith('--d-'))&&L>.5)return lch2hex(L,C*(p.kl??p.k),hl);
  return lch2hex(L,C*p.k,p.h)})}
-/* the tokens as the stylesheet states them (the lime original), read once */
-function palBase(){if(palBase.c)return palBase.c;const out={r:[],d:[]};
+/* the tokens as the stylesheet states them (the lime original), read once: the base block, the dark dashboard, and the light messaging layer */
+function palBase(){if(palBase.c)return palBase.c;const out={r:[],d:[],l:[]};
  for(const sh of document.styleSheets){if(!sh.href)continue;let rules;try{rules=sh.cssRules}catch(e){continue}
-  for(const r of rules){if(!r.selectorText)continue;const k=r.selectorText===':root'?'r':/^:root\[data-theme=["']?dark["']?\]$/.test(r.selectorText)?'d':null;if(!k)continue;
+  for(const r of rules){if(!r.selectorText)continue;const k=r.selectorText===':root'?'r':/^:root\[data-theme=["']?dark["']?\]$/.test(r.selectorText)?'d':/^:root\[data-theme=["']?light["']?\]$/.test(r.selectorText)?'l':null;if(!k)continue;
    for(const nm of r.style)if(nm.startsWith('--')&&!PSKIP.has(nm))out[k].push([nm,r.style.getPropertyValue(nm).trim()])}}
  return palBase.c=out}
 function palCss(p){const [L,C,H]=hex2lch(p.g);p.ah=H;const b=palBase(),rgb=[1,3,5].map(i=>parseInt(p.g.slice(i,i+2),16)).join(',');
- const blk=list=>list.map(([n,v])=>`${n}:${palShift(v,p,n)}`).join(';');
- return `:root{${blk(b.r)};--g:${p.g};--gr:${rgb};--gd:${p.gd};--d-pos:${p.pos||lch2hex(.5,Math.min(C,.16),H)};--d-rkc:${p.g}}\n:root[data-theme=dark]{${blk(b.d)};--d-pos:${p.g};--d-rkc:${lch2hex(Math.min(L+.04,.93),C*.8,H)}}`}
+ const blk=(list,light)=>list.map(([n,v])=>`${n}:${palShift(v,p,n,light)}`).join(';');
+ return `:root{${blk(b.r)};--g:${p.g};--gr:${rgb};--gd:${p.gd};--d-pos:${p.pos||lch2hex(.5,Math.min(C,.16),H)};--d-rkc:${p.g}}\n:root[data-theme=dark]{${blk(b.d)};--d-pos:${p.g};--d-rkc:${lch2hex(Math.min(L+.04,.93),C*.8,H)}}\n:root[data-theme=light]{${blk(b.l,true)}}`}
 /* a palette of the coach's own: three picked colours give two hues and an accent; lightness stays ours so text stays readable */
 function custParams(c){const [,Ca,Ha]=hex2lch(c.a),[,Cb,Hb]=hex2lch(c.b),[Lg,Cg,Hg]=hex2lch(c.c),kk=C=>Math.min(3.4,C/.03);
  return {h:Hb,k:kk(Cb),hl:Ha,kl:kk(Ca),hd:Hb,kd:Math.min(1.3,Cb/.05),g:c.c,gd:Lg>.62?lch2hex(.17,Math.min(Cg,.05),Hg):'#ffffff'}}
@@ -210,7 +211,7 @@ ${navs.map(([n,y,on])=>`<button class="nav${on?' on':''}" style="top:${y*1.125-2
 <button class="ibtn" data-a="openInbox" aria-label="Messages">${I('chat',24)}${unreadTotal()?`<span class="badge">${unreadTotal()}</span>`:''}</button></div>
 <div class="stats glass"><span class="it">${I('users',18)}3 New Clients<span class="up">+50%</span></span><i class="sep"></i><span class="it">${I('act',18)}86 Workouts Completed<span class="up">+12%</span></span><i class="sep"></i><span class="it">${I('doc',18)}5 Programs Shared<span class="up">+25%</span></span></div>
 <div class="sec-t" style="left:111px;top:205px">Weekly Report<span class="pro">★ PRO</span></div><div class="sec-s" style="left:111px;top:240px">How your clients are doing this week</div>
-<button class="sec-s" style="right:80px;top:226px;color:var(--ink);font-weight:600">View full report →</button>
+<button class="sec-s" style="right:80px;top:226px;color:var(--ink);font-weight:500">View full report →</button>
 <section class="wr glass"><div class="metrics"><div><b>24</b><small>Active Clients</small><i>of 30 total</i></div><div><b>86</b><small>Total Workouts</small></div><div><b>365,500</b><small>Total Volume · kg</small></div><div><b>9</b><small>Personal Records</small></div></div>
 <div class="perf-t">Top Performers</div><div class="perf">${[['Maya Bar',2,'6 workouts · 2 PRs'],['Daniel Levy',1,'5 workouts · 1 PR'],['Shira Katz',5,'5 workouts']].map(([n,a,s],i)=>`<div class="pc"><span class="rank">0${i+1}</span>${av(a,36)}<div><b>${n}</b><small>${s}</small></div></div>`).join('')}</div></section>
 <div class="sec-t" style="left:111px;top:562px">This Month’s Progress</div><div class="sec-s" style="left:111px;top:598px">Track your coaching impact and client engagement</div>
@@ -308,7 +309,7 @@ function attLive(c,a,quiet){setTimeout(()=>{if(a.st)return;a.st=1;a.fresh=true;r
  cheer({program:`${fn} just started ${n}.`,form:`${fn} filled in ${n}. The answers are in the chat.`,habit:`${fn} did day 1 of “${n}”.`,exercise:`${fn} watched ${n}.`}[a.ty])},9000)}
 function chat(){if(!S.chat)return'';const c=C.find(x=>x.id===S.chat);const d=S.draft[c.id]||'';
 const rq=S.reply[c.id];const sg=!d&&!rq?suggestFor(c):null,showGhost=!!sg;
-return `<section class="dock${S.min?' min':''}" aria-label="Chat with ${c.n}"><div class="dh"><b>${c.n}</b><button class="ib" data-a="minChat" aria-label="${S.min?'Expand':'Minimize'}" style="transform:rotate(${S.min?180:0}deg)">${I('down',20)}</button><button class="ib" data-a="closeChat" aria-label="Close chat">${I('x',18)}</button></div>
+return `<section class="dock${S.min?' min':''}${S.tpl&&!S.min?' tpl-on':''}" aria-label="Chat with ${c.n}"><div class="dh"><b>${c.n}</b><button class="ib" data-a="minChat" aria-label="${S.min?'Expand':'Minimize'}" style="transform:rotate(${S.min?180:0}deg)">${I('down',20)}</button><button class="ib" data-a="closeChat" aria-label="Close chat">${I('x',18)}</button></div>
 ${S.min?'':`<div class="thread" id="thread">${c.thread.map(([k,t,meta,flag,sid,qt,att],i)=>k==='day'?`<div class="day">${esc(t)}</div>`:k==='sys'?`<div class="sys">${esc(t)}</div>`:flag==='sched'?`<div class="msg out sched">${esc(t)}${attCards(att,i,!t,1)}<span class="meta">${I('clock',12)}${esc(meta)}</span><span class="sact"><button data-a="sendNow" data-id="${sid}">Send now</button><button data-a="cancelSched" data-id="${sid}">Cancel</button></span></div>`:msgHtml(c,k,t,meta,i,qt,att)).join('')}
 ${c.missed?`<div class="day">Today · 07:00</div><div class="sys">${c.n.split(' ')[0]} missed ${esc(c.missed.cls)}</div>`:''}</div>
 
@@ -348,7 +349,7 @@ function schedPop(ctx){const P=S.pick;
  const dl=d=>sameDay(d,NOW)?'Today':sameDay(d,addD(NOW,1))?'Tomorrow':`${DN[d.getDay()].slice(0,3)} ${d.getDate()} ${MN[d.getMonth()].slice(0,3)}`;
  return `<div class="spop" role="dialog" aria-label="Custom time"><div class="sp-h"><button class="ib" data-a="pickMode" data-v="list" aria-label="Back">${I('left',18)}</button>Custom time</div>
  <div class="sp-cust"><select id="pdate" aria-label="Date">${days.map(d=>`<option value="${d.getTime()}" ${sameDay(d,selD)?'selected':''}>${dl(d)}</option>`).join('')}</select><select id="ptime" aria-label="Time">${slots.filter(x=>atTime(selD,x)>NOW).map(x=>`<option ${P.t===x?'selected':''}>${x}</option>`).join('')}</select><button class="btn g" data-a="pickCustom">Set</button></div></div>`}
-function fmenu(){return `<div class="fmenu">${['All','Strength','Pilates','HIIT'].map(f=>`<button data-a="setFilter" data-v="${f}">${f==='All'?'All classes':f}${S.filter===f?I('check',16,'style="color:var(--g)"'):''}</button>`).join('')}</div>`}
+function fmenu(){return `<div class="fmenu">${['All','Strength','Pilates','HIIT'].map(f=>`<button data-a="setFilter" data-v="${f}">${f==='All'?'All classes':f}${S.filter===f?I('check',16,'style="color:var(--ga)"'):''}</button>`).join('')}</div>`}
 
 /* the calendar of the grown New message window: week, month or year */
 function calBody(){const a=S.anchor,v=S.xview;let title,body;
@@ -361,7 +362,7 @@ else{title=String(a.getFullYear());body=`<div class="year">${MN.map((m,mi)=>{con
  const pm=l<NOW;const cur=a.getFullYear()===NOW.getFullYear()&&mi===NOW.getMonth();
  return `<button class="ym${pm?' pastm':''}${cur?' cur':''}" data-a="toMonth" data-m="${mi}"><div class="hh">${m}<small>${cnt} classes</small></div><div class="g">${'MTWTFSS'.split('').map(x=>`<span class="w">${x}</span>`).join('')}${'<span></span>'.repeat(off)}${Array.from({length:l.getDate()},(_,x)=>{const d=new Date(a.getFullYear(),mi,x+1);return `<span class="${sameDay(d,NOW)?'td':d<NOW?'p':''}">${x+1}</span>`}).join('')}</div></button>`}).join('')}</div>`}
 return `<div class="xnav"><span></span><div class="c"><button class="ib" data-a="shift" data-d="-1" aria-label="Previous">${I('left',22)}</button><span>${title}</span><button class="ib" data-a="shift" data-d="1" aria-label="Next">${I('right',22)}</button></div>
-<div class="r"><button class="ib" data-a="fmenu" aria-label="Filter" style="${S.filter!=='All'?'color:var(--g)':''}">${I('filter',20)}</button>${S.fmenu?fmenu().replace('class="fmenu"','class="fmenu" style="right:150px;top:46px"'):''}<button class="vbtn" data-a="vmenu">${v}${I('down',18,'style="color:var(--ink)"')}</button>${S.vmenu?`<div class="vmenu">${['Week','Month','Year'].map(x=>`<button class="${x===v?'on':''}" data-a="setView" data-v="${x}">${x}</button>`).join('')}</div>`:''}</div></div>
+<div class="r"><button class="ib" data-a="fmenu" aria-label="Filter" style="${S.filter!=='All'?'color:var(--ga)':''}">${I('filter',20)}</button>${S.fmenu?fmenu().replace('class="fmenu"','class="fmenu" style="right:150px;top:46px"'):''}<button class="vbtn" data-a="vmenu">${v}${I('down',18,'style="color:var(--ink)"')}</button>${S.vmenu?`<div class="vmenu">${['Week','Month','Year'].map(x=>`<button class="${x===v?'on':''}" data-a="setView" data-v="${x}">${x}</button>`).join('')}</div>`:''}</div></div>
 ${body}`}
 
 const clsById=id=>{const [ds,t]=id.split('|');return dayClasses(new Date(ds)).find(c=>c.t===t)};
@@ -401,7 +402,7 @@ function newPanel(){const d=S.day,idx=nmIdx(),n=idx.size,cov=nmCover(),all=n===A
  const mon=addD(d,-((d.getDay()+6)%7)),day0=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
  const strip=Array.from({length:7},(_,i)=>{const x=addD(mon,i),on=sameDay(x,d);return `<button class="wk-d${sameDay(x,NOW)?' today':''}${on?' on':''}${x<day0?' past':''}" data-a="toDay" data-t="${x.getTime()}" aria-pressed="${on}" aria-label="${DN[x.getDay()]}, ${x.getDate()} ${MN[x.getMonth()]}"><small>${DN[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><i class="${dayClasses(x).some(k=>S.sel.has(k.id))?'dot':''}"></i></button>`}).join('');
  const allDay=cls.length&&cls.every(c=>S.sel.has(c.id));
- const head=`<section class="dock nm${big?' big':''}${S.nmFresh?' fresh':''}" aria-label="New message"><div class="dh"><b>${S.fwd?'Forward message':'New message'}</b>${pick?`<button class="ib" data-a="xcal" aria-label="${big?'Make the window smaller':'Make the window bigger'}" title="${big?'Smaller window':'Bigger window'}">${I(big?'collapse':'expand',18)}</button>`:''}<button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div>${S.fwd&&pick?`<p class="nm-fwd">${I('fwd',15)}<span>${esc(S.fwd.text)}</span></p>`:''}`;
+ const head=`<section class="dock nm${big?' big':''}${S.nmFresh?' fresh':''}${S.tpl?' tpl-on':''}" aria-label="New message"><div class="dh"><b>${S.fwd?'Forward message':'New message'}</b>${pick?`<button class="ib" data-a="xcal" aria-label="${big?'Make the window smaller':'Make the window bigger'}" title="${big?'Smaller window':'Bigger window'}">${I(big?'collapse':'expand',18)}</button>`:''}<button class="ib" data-a="closePanel" aria-label="Close">${I('x',18)}</button></div>${S.fwd&&pick?`<p class="nm-fwd">${I('fwd',15)}<span>${esc(S.fwd.text)}</span></p>`:''}`;
  const people=pick?[]:nmPeople();
  if(!pick)return `${head}
 ${nmToRow(true)}
@@ -424,7 +425,7 @@ ${nmToRow()}
 <div class="itabs nm-tabs" role="tablist" aria-label="Recipients">${tb('cls','Classes',S.sel.size)}${tb('tr','Trainees',n)}</div>
 ${body}
 <div class="foot nm-foot"><span class="grow"></span><button class="btn ${n?'g':''}" data-a="nmDone" ${n?'':'disabled'}>${S.fwd?'Continue':'Write message'}${n?` (${n})`:''}</button></div></section>`}
-function donePanel(){const b=S.done;return `<section class="dock"><div class="dh"><b>${b.sched?'Scheduled':'Sent'}</b><button class="ib" data-a="doneClose" aria-label="Close">${I('x',18)}</button></div><div class="done${S.doneFresh?' fresh':''}"><div><div class="ok">${I(b.sched?'clock':'check',30)}</div><h4>${b.sched?'Scheduled':'Message sent'}</h4><p>${b.sched?`Will reach ${b.n} people on ${b.sched}`:`Delivered privately to ${b.n} people`}<br>${esc(b.title)}</p><div class="chs dchs"><span title="WhatsApp">${I('wa',16,'style="color:#25d366"')}${b.ch.WhatsApp} WhatsApp</span><span title="Email">${I('mail',16,'style="color:#73a0ff"')}${b.ch.Email} Email</span><span title="FitPros app">${I('phone',16,'style="color:var(--g)"')}${b.ch.FitPros} App</span></div></div></div></section>`}
+function donePanel(){const b=S.done;return `<section class="dock"><div class="dh"><b>${b.sched?'Scheduled':'Sent'}</b><button class="ib" data-a="doneClose" aria-label="Close">${I('x',18)}</button></div><div class="done${S.doneFresh?' fresh':''}"><div><div class="ok">${I(b.sched?'clock':'check',30)}</div><h4>${b.sched?'Scheduled':'Message sent'}</h4><p>${b.sched?`Will reach ${b.n} people on ${b.sched}`:`Delivered privately to ${b.n} people`}<br>${esc(b.title)}</p><div class="chs dchs"><span title="WhatsApp">${I('wa',16,'style="color:#25d366"')}${b.ch.WhatsApp} WhatsApp</span><span title="Email">${I('mail',16,'style="color:#73a0ff"')}${b.ch.Email} Email</span><span title="FitPros app">${I('phone',16,'style="color:var(--ga)"')}${b.ch.FitPros} App</span></div></div></div></section>`}
 
 const VARS={p:['first_name','last_session','next_session','coach_name'],c:['class_name','date','time','coach_name']};
 const catSet=a=>a==='c'?CATS_C:CATS;
