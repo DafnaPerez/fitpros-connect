@@ -1,7 +1,7 @@
 {
 /* ---------- stage scaling ---------- */
 const stage=document.getElementById('stage');
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),x=(innerWidth-1920*s)/2;stage.style.height=Math.max(1080,innerHeight/s)+'px';stage.style.transform=`translate(${x}px,0) scale(${s})`;document.documentElement.style.setProperty('--sbw',x+65*s+'px')}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.width=Math.max(1920,innerWidth/s)+'px';stage.style.height=Math.max(1080,innerHeight/s)+'px';stage.style.transform=`scale(${s})`}
 addEventListener('resize',fit);fit();
 
 /* ---------- icons ---------- */
@@ -485,7 +485,8 @@ function cheer(t,ms=4600){say(t,ms);const el=mascot.querySelector('.pfront');if(
  el.animate([{transform:'translateY(0)'},{transform:'translateY(2px) scale(1.05,.93)',offset:.2},{transform:'translateY(-12px) scale(.96,1.05)',offset:.5},{transform:'translateY(1px) scale(1.04,.95)',offset:.82},{transform:'translateY(0)'}],{duration:560,easing:'cubic-bezier(.3,.7,.4,1)'})}
 function propiTalk(){const n=needCount();if(sayN===null){sayN=n;setTimeout(()=>{if(!S.notif&&!S.rail)say(propiLine(needCount()),9000)},1500);return}
  if(n===sayN)return;const less=n<sayN;sayN=n;say(n&&less?`Nice one. ${n===1?'Just 1 more trainee needs':n+' more trainees need'} you.`:propiLine(n),4600)}
-const SPOT={R:1560,L:355,SIT:40,STAND:28};
+/* R is the spot the inbox covers when it opens, so it follows the stage's width */
+const SPOT={get R(){return stage.offsetWidth-360},L:355,SIT:40,STAND:28};
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MPOS={x:SPOT.R,y:SPOT.SIT};
 function applyPos(xDur=0,ease='linear'){mascot.style.transition=`transform ${xDur}s ${ease}`;mascot.style.transform=`translate(${MPOS.x}px,${MPOS.y}px)`}
@@ -511,6 +512,8 @@ function moveMascot(){const side=S.rail?'left':'right';if(mascot.dataset.side===
   pose('stand');goY(SPOT.STAND);
   at(300,()=>{pose('walk');goX(SPOT.R,RUN,EASE)});
   arrive(300+RUN*1000)}}
+/* sitting on the right, he keeps his place by the inbox's edge when the window changes */
+addEventListener('resize',()=>{if(mascot.dataset.side==='right'&&mascot.classList.contains('sit'))goX(SPOT.R)});
 /* the confirmation sinks back into the edge it came from */
 function doneOut(){clearTimeout(A.doneT);if(S.panel!=='done')return;const d=stage.querySelector('.dock'),end=()=>{if(S.panel==='done'){A.closePanel();render()}};
  if(!d||noMotion())return end();d.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(22px)'}],{duration:240,easing:'cubic-bezier(.4,0,.9,.4)',fill:'forwards'});setTimeout(end,230)}

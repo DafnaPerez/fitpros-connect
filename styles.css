@@ -3,7 +3,7 @@ VOICE: a working product — calm, dark, precise, with one living mascot.
 IDEA: FitPros CONNECT, the coach's messaging layer on top of the real FitPros dashboard.
 PICTURE: the app itself at 1920×1080, Propi training on the top bar.
 COLOUR and TYPE: two themes. The dashboard is light (chalk) or dark (forest); the side nav and the whole messaging layer are always ink. Lime #14EA78 is a fill only. Outfit throughout.
-LAYOUT: 1920-wide stage scaled to the viewer, 1080 tall or taller to fill the window, inbox rail on the right, panels docked to it.
+LAYOUT: a stage scaled to the viewer, 1920×1080 at 16:9 and wider or taller to fill any other window, inbox rail on the right, panels docked to it.
 */
 :root{color-scheme:dark;--bg:#0c110d;--panel:#161b17;--panel2:#1d2520;--card:#27302b;--card2:#222a25;--line:rgba(var(--ov),.08);--ov:255,255,255;--ga:var(--d-pos);--ink:#e8ede9;--mu:#b4c2b8;--mu2:#8f9c93;--g:#14ea78;--gr:20,234,120;--gd:#001c0b;--red:#e5261c;--amb:#ffb83f}
 /* dashboard theme: light ("chalk") is the default, dark ("forest") via data-theme on <html> */
@@ -12,16 +12,13 @@ LAYOUT: 1920-wide stage scaled to the viewer, 1080 tall or taller to fill the wi
 /* tones: every tinted surface in one place, so a palette can restate them all */
 :root{--t-090b0a:#090b0a;--t-0a0c0b:#0a0c0b;--t-0c0e0c:#0c0e0c;--t-0c0f0d:#0c0f0d;--t-0c110d:#0c110d;--t-0d100d:#0d100d;--t-0d100e:#0d100e;--t-111511:#111511;--t-111512:#111512;--t-121612:#121612;--t-141915:#141915;--t-161b17:#161b17;--t-161d17:#151d18;--t-191e1a:#191e1a;--t-1c221d:#1c221d;--t-1d3a26:#1a3a28;--t-1e251f:#1d2520;--t-212822:#202823;--t-222923:#212924;--t-232a24:#222a25;--t-232b25:#222b26;--t-242b25:#232b26;--t-24492f:#204932;--t-28302a:#27302b;--t-28312a:#27312b;--t-2b342d:#2a342e;--t-2e3730:#2d3731;--t-3a3d39:#3a3d39;--t-5f6d66:#5f6d66;--t-909c92:#8f9c93;--t-9aaaa2:#9aaaa2;--t-b5c2b7:#b4c2b8;--t-e9fbe9:#e8fbea;--t-f0f5f1:#e8ede9;--t-f3f4f6:#f3f4f6}
 *{box-sizing:border-box;min-width:0}
-/* the stage is 1920 wide and as tall as the window needs (never under 1080), so nothing is left above or below it.
-   A window wider than 16:9 leaves strips left and right: they continue the navigation bar's tone as far as the bar reaches (--sbw, set in fit()) and the page beyond */
-html,body{margin:0;height:100%;overflow:hidden}
-html{background:linear-gradient(to right,var(--t-0c110d) var(--sbw,0px),transparent var(--sbw,0px)),var(--d-page)}
+/* the stage is 1920×1080 in a 16:9 window; fit() makes it wider or taller in any other, so it always fills the window */
+html,body{margin:0;height:100%;background:var(--t-0c110d);overflow:hidden}
 /* type: nothing heavier than 500 except a few 600 marks, and a little air between letters so text does not clot on dark */
 body{font:16px/1.4 Outfit,system-ui,sans-serif;letter-spacing:.012em;color:var(--ink)}
 button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea{font:inherit;letter-spacing:inherit;color:var(--ink)}
-/* clipped above and below only: a dimming layer runs on over the side strips in one piece, or a line shows where it would meet them */
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;clip-path:inset(0 -4000px);background:var(--bg)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--bg)}
 .av{display:inline-block;border-radius:50%;background-image:url(assets/avatars.jpg?v=3);background-repeat:no-repeat;flex:none}
 .svgi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
@@ -123,7 +120,8 @@ input,textarea{font:inherit;letter-spacing:inherit;color:var(--ink)}
 /* a tint of the accent sinks into the grey of a dimmed light screen, so the pressed Templates button is the accent itself there */
 :root[data-theme=light] .tbtn.on{background:var(--g);color:var(--gd);box-shadow:0 2px 10px rgba(14,21,15,.22)}
 /* the coach's bubble is a veil of the accent on dark; on light it is the same tone, solid */
-:root[data-theme=light] .msg.out{background:oklch(from var(--g) .5 .1 h)}
+:root[data-theme=light] .msg.out:not(.sched){background:oklch(from var(--g) .5 .1 h)}
+:root[data-theme=light] .msg.out.sched{border-color:color-mix(in srgb,var(--ga) 60%,transparent)}
 /* segmented tabs: a tinted track with a white thumb */
 :root[data-theme=light] .itabs{background:rgba(13,21,16,.07)}
 :root[data-theme=light] .itabs button.on{background:#fff;box-shadow:0 1px 2px rgba(14,21,15,.14)}
@@ -139,7 +137,8 @@ input,textarea{font:inherit;letter-spacing:inherit;color:var(--ink)}
 .perf .pc{color:var(--ink)}
 .pc b{font-size:15px;font-weight:500;display:block}.pc small{color:var(--mu);font-size:13px}
 .goals,.act{position:absolute;top:638px;height:290px;padding:16px}
-.goals{left:111px;width:817px}.act{left:956px;right:80px}
+/* two equal columns with a 28px gap, whatever the width */
+.goals{left:111px;width:calc(50% - 110.5px)}.act{left:calc(50% + 28.5px);right:80px}
 .card-t{font-size:15px;font-weight:500;margin-bottom:12px}
 .goal{background:rgba(var(--ov),.04);border-radius:10px;padding:12px 12px 10px;margin-bottom:10px}
 .goal .h{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500}
@@ -286,9 +285,10 @@ input,textarea{font:inherit;letter-spacing:inherit;color:var(--ink)}
 .mc i{font-style:normal;color:var(--ga);font-weight:500;margin-right:6px}
 .more{font-size:11px;color:var(--mu);margin-left:4px}
 .year{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:12px;margin:0 20px 20px}
-.ym{background:var(--t-111512);border-radius:10px;padding:12px 14px;text-align:left}
+/* a button centres what it holds: laid out as a column, every month starts from the top, and its grid always has room for six weeks, so titles and rows line up from card to card */
+.ym{display:flex;flex-direction:column;background:var(--t-111512);border-radius:10px;padding:12px 14px;text-align:left}
 .ym .hh{display:flex;justify-content:space-between;font-size:15px;font-weight:500;margin-bottom:8px}.ym .hh small{font-weight:400;font-size:12px;color:var(--mu)}
-.ym .g{display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;text-align:center;gap:4px 0}
+.ym .g{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);align-items:center;font-size:12px;text-align:center}
 .ym .g .w{color:var(--mu);font-weight:500;font-size:11px}
 .ym .g span.p{opacity:.38}.ym .g span.td{justify-self:center;width:20px;height:20px;line-height:20px;margin:-2px 0;background:var(--g);color:var(--gd);border-radius:50%;font-weight:600}
 .ym.pastm{opacity:.6}.ym.cur{outline:1px solid rgba(var(--gr),.55)}
@@ -311,7 +311,7 @@ input,textarea{font:inherit;letter-spacing:inherit;color:var(--ink)}
 .done h4{margin:0 0 6px;font-size:19px}.done p{margin:0;color:var(--mu);font-size:14px}
 
 /* template editor modal */
-.scrim{position:absolute;inset:-20px -4000px;background:rgba(4,8,5,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:20;display:grid;place-items:center}
+.scrim{position:absolute;inset:-20px;background:rgba(4,8,5,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:20;display:grid;place-items:center}
 .modal{width:900px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 26px;display:grid;grid-template-columns:1fr 330px;gap:26px}
 .modal h3{grid-column:1/-1;margin:0;font-size:21px;display:flex;justify-content:space-between;align-items:center}
 textarea.chip{border:1px solid var(--line);border-radius:16px;padding:6px 12px;font-size:13px;color:var(--mu)}
@@ -394,8 +394,8 @@ textarea.chip{border:1px solid var(--line);border-radius:16px;padding:6px 12px;f
 .tr.sug{background:rgba(var(--gr),.1)}
 .tr.sug:hover,.tr.sug:focus-visible{background:rgba(var(--gr),.15)}
 /* while the templates are open, everything behind them steps back */
-/* both veils overshoot the stage: sideways to cover the strips, up and down because the blur leaves a lit line along its own edge */
-.tscrim{position:absolute;inset:-20px -4000px;z-index:8;background:rgba(4,8,5,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+/* both veils overshoot the stage, which clips them: the blur leaves a lit line along its own edge otherwise */
+.tscrim{position:absolute;inset:-20px;z-index:8;background:rgba(4,8,5,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 /* the window the templates were opened from steps back too, except its Templates button, which stays in place and pressed */
 /* its own border would stay lit above the dimming, so it lets the dimmed page show through instead */
 .dock.tpl-on{z-index:9;border-color:transparent;background-clip:padding-box}
