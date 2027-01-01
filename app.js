@@ -143,10 +143,10 @@ function suggestFor(c){const tk=n=>T.findIndex(t=>t[1]===n&&!t[5]);if(c.missed)r
 
 /* ---------- state ---------- */
 /* ---- colour palettes: every tinted token is turned to the palette's hue in OKLCH, lightness untouched ---- */
-const PALS=[['lime','Lime',null],['graphite','Graphite',{h:150,k:0,wh:85,g:"#14ea78",gd:"#001c0b",pos:"#06783b"}],['citrus','Citrus',{h:280,k:3.2,hl:105,kl:3.4,hd:285,hd2:300,kd:1.3,wh:40,g:"#d4ff3a",gd:"#1a2400",pos:"#4b2fd6"}],['harbor','Harbor',{h:258,k:3.2,hl:55,kl:3.2,hd:258,kd:1.2,wh:98,g:"#ff7a6b",gd:"#330a04",pos:"#1f4fd0"}],['orchid','Orchid',{h:330,k:3.0,hl:235,kl:3.2,hd:330,hd2:250,kd:1.3,wh:100,g:"#5cd2ff",gd:"#00222e",pos:"#b0186b"}]];
+const PALS=[['lime','Lime',null],['graphite','Graphite',{h:150,k:0,g:"#14ea78",gd:"#001c0b",pos:"#06783b"}],['citrus','Citrus',{h:280,k:3.2,hl:105,kl:3.4,hd:285,hd2:300,kd:1.3,g:"#d4ff3a",gd:"#1a2400",pos:"#4b2fd6"}],['harbor','Harbor',{h:258,k:3.2,hl:55,kl:3.2,hd:258,kd:1.2,g:"#ff7a6b",gd:"#330a04",pos:"#1f4fd0"}],['orchid','Orchid',{h:330,k:3.0,hl:235,kl:3.2,hd:330,hd2:250,kd:1.3,g:"#5cd2ff",gd:"#00222e",pos:"#b0186b"}]];
 /* '#e8ede9' is the one white of all primary text: it stays neutral in every palette */
 const PKEEP=new Set(['#ffffff','#000000','#e8ede9','#fbbf24','#ffb83f','#ff8f8f','#f58c8c','#ec5d62','#e5484d','#e5261c','#73a0ff','#2f5fd0','#8a5a00','#1a1300','#25d366']);
-const PSKIP=new Set(['--ov','--ga','--red','--amb','--ambr','--d-blue','--g','--gr','--gd','--d-pos','--d-rkc','--line']);
+const PSKIP=new Set(['--ov','--ga','--red','--amb','--ambr','--ambt','--d-blue','--g','--gr','--gd','--d-pos','--d-rkc','--line']);
 const PACC=new Set(['#1a3a28','#204932','#e8fbea']);
 const s2l=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4},l2s=c=>{c=Math.max(0,Math.min(1,c));return Math.round(255*(c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055))};
 function hex2lch(h){const [r,g,b]=[1,3,5].map(i=>s2l(parseInt(h.slice(i,i+2),16)));
@@ -170,13 +170,12 @@ function palBase(){if(palBase.c)return palBase.c;const out={r:[],d:[],l:[]};
   for(const r of rules){if(!r.selectorText)continue;const k=r.selectorText===':root'?'r':/^:root\[data-theme=["']?dark["']?\]$/.test(r.selectorText)?'d':/^:root\[data-theme=["']?light["']?\]$/.test(r.selectorText)?'l':null;if(!k)continue;
    for(const nm of r.style)if(nm.startsWith('--')&&!PSKIP.has(nm))out[k].push([nm,r.style.getPropertyValue(nm).trim()])}}
  return palBase.c=out}
-/* the caution colour: the palette's own warm hue (wh), or for a palette of the coach's the warm tone furthest from its accent and its panels. One lightness for all, so it reads the same everywhere */
-const WARN=[85,100,40],hueGap=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
-const warnHue=(p,H)=>p.wh??WARN.reduce((a,b)=>Math.min(hueGap(b,H),hueGap(b,p.h))>Math.min(hueGap(a,H),hueGap(a,p.h))?b:a);
+/* the caution colour is the palette's second colour: the hue of its dark panels (hd), lifted to a tone that reads as text. No third hue. --ambt is the same tone unclipped, for mixing card backgrounds. A palette with grey panels (k 0) gets a grey */
+const warnTone=(p,L,c)=>lch2hex(L,c*Math.min(1,p.k),p.hd??p.h);
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
-function palCss(p){const [L,C,H]=hex2lch(p.g);p.ah=H;const b=palBase(),rgb=hexRgb(p.g),wh=warnHue(p,H),amb=lch2hex(.85,.115,wh);
+function palCss(p){const [L,C,H]=hex2lch(p.g);p.ah=H;const b=palBase(),rgb=hexRgb(p.g),amb=warnTone(p,.86,.09);
  const blk=(list,light)=>list.map(([n,v])=>`${n}:${palShift(v,p,n,light)}`).join(';');
- return `:root{${blk(b.r)};--g:${p.g};--gr:${rgb};--gd:${p.gd};--d-pos:${p.pos||lch2hex(.5,Math.min(C,.16),H)};--d-rkc:${p.g};--amb:${amb};--ambr:${hexRgb(amb)}}\n:root[data-theme=dark]{${blk(b.d)};--d-pos:${p.g};--d-rkc:${lch2hex(Math.min(L+.04,.93),C*.8,H)}}\n:root[data-theme=light]{${blk(b.l,true)};--amb:${lch2hex(.47,.11,wh)}}`}
+ return `:root{${blk(b.r)};--g:${p.g};--gr:${rgb};--gd:${p.gd};--d-pos:${p.pos||lch2hex(.5,Math.min(C,.16),H)};--d-rkc:${p.g};--amb:${amb};--ambr:${hexRgb(amb)};--ambt:oklch(.86 ${+(.09*Math.min(1,p.k)).toFixed(3)} ${+(p.hd??p.h).toFixed(1)})}\n:root[data-theme=dark]{${blk(b.d)};--d-pos:${p.g};--d-rkc:${lch2hex(Math.min(L+.04,.93),C*.8,H)}}\n:root[data-theme=light]{${blk(b.l,true)};--amb:${warnTone(p,.42,.135)}}`}
 /* a palette of the coach's own: three picked colours give two hues and an accent; lightness stays ours so text stays readable */
 function custParams(c){const [,Ca,Ha]=hex2lch(c.a),[,Cb,Hb]=hex2lch(c.b),[Lg,Cg,Hg]=hex2lch(c.c),kk=C=>Math.min(3.4,C/.03);
  return {h:Hb,k:kk(Cb),hl:Ha,kl:kk(Ca),hd:Hb,kd:Math.min(1.3,Cb/.05),g:c.c,gd:Lg>.62?lch2hex(.17,Math.min(Cg,.05),Hg):'#ffffff'}}
