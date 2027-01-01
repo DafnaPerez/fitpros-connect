@@ -143,10 +143,10 @@ function suggestFor(c){const tk=n=>T.findIndex(t=>t[1]===n&&!t[5]);if(c.missed)r
 
 /* ---------- state ---------- */
 /* ---- colour palettes: every tinted token is turned to the palette's hue in OKLCH, lightness untouched ---- */
-const PALS=[['lime','Lime',null],['graphite','Graphite',{h:150,k:0,g:"#14ea78",gd:"#001c0b",pos:"#06783b"}],['citrus','Citrus',{h:280,k:3.2,hl:105,kl:3.4,hd:285,hd2:300,kd:1.3,g:"#d4ff3a",gd:"#1a2400",pos:"#4b2fd6"}],['harbor','Harbor',{h:258,k:3.2,hl:55,kl:3.2,hd:258,kd:1.2,g:"#ff7a6b",gd:"#330a04",pos:"#1f4fd0"}],['orchid','Orchid',{h:330,k:3.0,hl:235,kl:3.2,hd:330,hd2:250,kd:1.3,g:"#5cd2ff",gd:"#00222e",pos:"#b0186b"}]];
+const PALS=[['lime','Lime',null],['graphite','Graphite',{h:150,k:0,wh:85,g:"#14ea78",gd:"#001c0b",pos:"#06783b"}],['citrus','Citrus',{h:280,k:3.2,hl:105,kl:3.4,hd:285,hd2:300,kd:1.3,wh:40,g:"#d4ff3a",gd:"#1a2400",pos:"#4b2fd6"}],['harbor','Harbor',{h:258,k:3.2,hl:55,kl:3.2,hd:258,kd:1.2,wh:98,g:"#ff7a6b",gd:"#330a04",pos:"#1f4fd0"}],['orchid','Orchid',{h:330,k:3.0,hl:235,kl:3.2,hd:330,hd2:250,kd:1.3,wh:100,g:"#5cd2ff",gd:"#00222e",pos:"#b0186b"}]];
 /* '#e8ede9' is the one white of all primary text: it stays neutral in every palette */
 const PKEEP=new Set(['#ffffff','#000000','#e8ede9','#fbbf24','#ffb83f','#ff8f8f','#f58c8c','#ec5d62','#e5484d','#e5261c','#73a0ff','#2f5fd0','#8a5a00','#1a1300','#25d366']);
-const PSKIP=new Set(['--ov','--ga','--red','--amb','--d-blue','--g','--gr','--gd','--d-pos','--d-rkc','--line']);
+const PSKIP=new Set(['--ov','--ga','--red','--amb','--ambr','--d-blue','--g','--gr','--gd','--d-pos','--d-rkc','--line']);
 const PACC=new Set(['#1a3a28','#204932','#e8fbea']);
 const s2l=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4},l2s=c=>{c=Math.max(0,Math.min(1,c));return Math.round(255*(c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055))};
 function hex2lch(h){const [r,g,b]=[1,3,5].map(i=>s2l(parseInt(h.slice(i,i+2),16)));
@@ -170,9 +170,13 @@ function palBase(){if(palBase.c)return palBase.c;const out={r:[],d:[],l:[]};
   for(const r of rules){if(!r.selectorText)continue;const k=r.selectorText===':root'?'r':/^:root\[data-theme=["']?dark["']?\]$/.test(r.selectorText)?'d':/^:root\[data-theme=["']?light["']?\]$/.test(r.selectorText)?'l':null;if(!k)continue;
    for(const nm of r.style)if(nm.startsWith('--')&&!PSKIP.has(nm))out[k].push([nm,r.style.getPropertyValue(nm).trim()])}}
  return palBase.c=out}
-function palCss(p){const [L,C,H]=hex2lch(p.g);p.ah=H;const b=palBase(),rgb=[1,3,5].map(i=>parseInt(p.g.slice(i,i+2),16)).join(',');
+/* the caution colour: the palette's own warm hue (wh), or for a palette of the coach's the warm tone furthest from its accent and its panels. One lightness for all, so it reads the same everywhere */
+const WARN=[85,100,40],hueGap=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
+const warnHue=(p,H)=>p.wh??WARN.reduce((a,b)=>Math.min(hueGap(b,H),hueGap(b,p.h))>Math.min(hueGap(a,H),hueGap(a,p.h))?b:a);
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
+function palCss(p){const [L,C,H]=hex2lch(p.g);p.ah=H;const b=palBase(),rgb=hexRgb(p.g),wh=warnHue(p,H),amb=lch2hex(.85,.115,wh);
  const blk=(list,light)=>list.map(([n,v])=>`${n}:${palShift(v,p,n,light)}`).join(';');
- return `:root{${blk(b.r)};--g:${p.g};--gr:${rgb};--gd:${p.gd};--d-pos:${p.pos||lch2hex(.5,Math.min(C,.16),H)};--d-rkc:${p.g}}\n:root[data-theme=dark]{${blk(b.d)};--d-pos:${p.g};--d-rkc:${lch2hex(Math.min(L+.04,.93),C*.8,H)}}\n:root[data-theme=light]{${blk(b.l,true)}}`}
+ return `:root{${blk(b.r)};--g:${p.g};--gr:${rgb};--gd:${p.gd};--d-pos:${p.pos||lch2hex(.5,Math.min(C,.16),H)};--d-rkc:${p.g};--amb:${amb};--ambr:${hexRgb(amb)}}\n:root[data-theme=dark]{${blk(b.d)};--d-pos:${p.g};--d-rkc:${lch2hex(Math.min(L+.04,.93),C*.8,H)}}\n:root[data-theme=light]{${blk(b.l,true)};--amb:${lch2hex(.47,.11,wh)}}`}
 /* a palette of the coach's own: three picked colours give two hues and an accent; lightness stays ours so text stays readable */
 function custParams(c){const [,Ca,Ha]=hex2lch(c.a),[,Cb,Hb]=hex2lch(c.b),[Lg,Cg,Hg]=hex2lch(c.c),kk=C=>Math.min(3.4,C/.03);
  return {h:Hb,k:kk(Cb),hl:Ha,kl:kk(Ca),hd:Hb,kd:Math.min(1.3,Cb/.05),g:c.c,gd:Lg>.62?lch2hex(.17,Math.min(Cg,.05),Hg):'#ffffff'}}
@@ -409,7 +413,7 @@ function newPanel(){const d=S.day,idx=nmIdx(),n=idx.size,cov=nmCover(),all=n===A
  if(!pick)return `${head}
 ${nmToRow(true)}
 <div class="nm-body"><textarea id="bc" placeholder="Write your message…" aria-label="Message">${esc(S.bcText)}</textarea></div>
-<div class="comp">${schedChip()}${attChip(n===1&&C.find(c=>c.n===people[0].n)?attNote(C.find(c=>c.n===people[0].n)):'each person gets their own')}<div class="nm-bar">${tplBtn()}<span class="grow"></span>${attBtn()}${sendSplit('sendBc',(S.bcText.trim()||(S.att.new||[]).length)&&n)}</div></div></section>${S.schedPop?schedPop({kind:'bc',b:nmTo()}):''}${S.attPop?attPop():''}${S.tpl?tplPop(S.bcText?0:S.sel.size?([...S.sel].map(clsById).every(c=>c.past)?TK.great:0):TK.update,S.sel.size?'c':'g'):''}`;
+<div class="comp">${schedChip()}${attChip(n===1&&C.find(c=>c.n===people[0].n)?attNote(C.find(c=>c.n===people[0].n)):'each person gets their own')}<div class="nm-bar">${tplBtn()}<span class="grow"></span>${attBtn()}${sendSplit('sendBc',(S.bcText.trim()||(S.att.new||[]).length)&&n)}</div></div></section>${S.schedPop?schedPop({kind:'bc',b:nmTo()}):''}${S.attPop?attPop():''}${S.tpl?tplPop(S.bcText?0:S.sel.size?([...S.sel].map(clsById).every(c=>c.past)?TK.great:0):0,S.sel.size?'c':'g'):''}`;
  const q=S.nm.q.trim(),tab=S.nm.tab,nowId=(cls.find(c=>!c.past)||{}).id;
  const clsRow=c=>{const on=S.sel.has(c.id);return `<button class="cls${c.past?' past':''}${on?' sel':''}" data-a="selCls" data-id="${c.id}" data-now="${c.id===nowId?1:0}" aria-pressed="${on}"><span class="t">${c.t}</span><b>${esc(c.n)}</b><small>${c.people}<span class="sronly"> people</span>${I('users',14)}</small><span class="chk">${on?I('check',14):''}</span></button>`};
  /* a trainee who is in through a class is ticked too, with the class named; the tick can still be taken off */
@@ -435,33 +439,42 @@ const tplsOf=a=>T.map((t,k)=>({t,k})).filter(x=>x.k&&x.t[5]!=='x'&&(a==='c')===(
 const edSig=e=>JSON.stringify([e.name,e.aud,[...e.cats].sort(),e.text]);
 const edDirty=()=>{const e=S.editor;return !!e&&edSig(e)!==e.orig};
 const edBlank=a=>{const e={i:0,name:'',aud:a,lib:a,cats:[],text:''};e.orig=edSig(e);return e};
+const edNone=a=>Object.assign(edBlank(a),{none:true});   // the window with nothing picked
 const edLoad=(k,lib)=>{const t=T[k];const e={i:k,lib,name:t[1],aud:t[5]==='c'?'c':'p',cats:[...(t[4]||[])],text:t[3]};e.orig=edSig(e);return e};
+const catOf=(cats,a)=>(catSet(a).find(c=>cats.includes(c[0]))||[])[0]||null;   // the first category of this set a template sits in
 const edFocus=()=>setTimeout(()=>{const el=document.getElementById('tname');if(el)el.focus()});
 /* where "Use" would put the text: the open chat (trainee templates) or the message being written */
 function useFit(e){if(S.panel==='new')return (S.sel.size?'c':'p')===e.aud?'Use in message':'';return S.chat&&e.aud==='p'?'Use in chat':''}
 function editor(){if(!S.editor)return'';const e=S.editor,isC=e.aud==='c',ok=e.name&&e.text&&e.cats.length,dirty=edDirty(),set=catSet(e.aud),use=e.i&&!dirty?useFit(e):'';
-const lib=catSet(e.lib).map(([key,,name])=>{const list=tplsOf(e.lib).filter(x=>(x.t[4]||[]).includes(key));
- return `<div class="lg"><div class="lg-h">${esc(name)}<span>${list.length}</span></div>${list.map(({t,k})=>`<button class="lr${e.i===k?' on':''}" data-a="editTpl" data-i="${k}">${esc(t[1])}</button>`).join('')||'<p class="lr-0">No templates yet</p>'}</div>`}).join('');
+/* the list is the categories; a click on one opens its templates under it. The row's "more" button opens Rename and Delete, so a slip of the pointer costs a menu and nothing else */
+const libSet=catSet(e.lib),lib=libSet.map(([key,,name])=>{const list=tplsOf(e.lib).filter(x=>(x.t[4]||[]).includes(key)),on=S.tmOpen===key;
+ const mo=e.cmenu===key,row=e.ren&&e.ren.key===key?`<input class="lg-in" id="tcren" value="${esc(e.ren.v)}" maxlength="16" aria-label="Category name">`
+  :`<button class="lg-h${on?' on':''}" data-a="tmCat" data-v="${key}" aria-expanded="${on}">${esc(name)}${I('right',15)}</button><button class="lg-x${mo?' on':''}" data-a="catMenu" data-v="${key}" aria-label="Actions for the ${esc(name)} category" aria-haspopup="menu" aria-expanded="${mo}">${I('more',17)}</button>${mo?`<div class="edm lgm" role="menu"><button role="menuitem" data-a="catRen" data-v="${key}">${EDIT}Rename</button>${libSet.length>1?`<button role="menuitem" class="red" data-a="catDel" data-v="${key}">${TRASH}Delete</button>`:''}</div>`:''}`;
+ return `<div class="lg"><div class="lg-r${mo?' on':''}">${row}</div>${on?`<div class="lg-l">${list.map(({t,k})=>`<button class="lr${e.i===k?' on':''}" data-a="editTpl" data-i="${k}">${esc(t[1])}</button>`).join('')||'<p class="lr-0">No templates yet</p>'}</div>`:''}</div>`}).join('');
 const names=e.cats.map(k=>set.find(c=>c[0]===k)[2]);
 /* the fields are marked inside the text itself: a layer under the textarea paints the same text with each {field} tinted */
 const hl=esc(e.text).replace(/\{[a-z_]+\}/g,m=>`<mark>${m}</mark>`)+'\n';
 const menu=e.menu==='more'?`<div class="edm top" role="menu"><button role="menuitem" data-a="dupTpl">${I('doc',15)}Duplicate</button><button role="menuitem" class="red" data-a="delTpl">${TRASH}Delete</button></div>`
  :e.menu==='var'?`<div class="edm" role="menu">${VARS[e.aud].map(v=>`<button role="menuitem" data-a="tvar" data-v="${v}">${v.replace('_',' ')}</button>`).join('')}</div>`
  :e.menu==='cat'?`<div class="edm cat" role="menu">${set.map(([key,,name])=>`<button role="menuitemcheckbox" aria-checked="${e.cats.includes(key)}" data-a="tcat" data-v="${key}">${esc(name)}${e.cats.includes(key)?I('check',15):''}</button>`).join('')}${e.ncat!=null?`<input class="edm-in" id="tncat" value="${esc(e.ncat)}" maxlength="16" placeholder="Category name" aria-label="New category name">`:set.length<6?`<button class="add" data-a="ncat">${I('plus',14)}New category</button>`:''}</div>`:'';
-const ask=e.ask?`<div class="ask"><div class="ask-c" role="alertdialog" aria-label="${e.ask.t==='del'?'Delete template':'Discard changes'}">${e.ask.t==='del'
+const askCat=()=>{const key=e.ask.key,nm=libSet.find(c=>c[0]===key)[2],l=tplsOf(e.lib).filter(x=>(x.t[4]||[]).includes(key)),only=l.filter(x=>x.t[4].length===1).length,sh=l.length-only;
+ const what=only&&sh?`${only} template${only>1?'s that are':' that is'} only in it will be deleted too. ${sh} that ${sh>1?'are':'is'} also in another category will stay there.`:only?`The ${only>1?only+' templates':'template'} in it will be deleted too.`:sh?`Its ${sh>1?sh+' templates stay in their':'template stays in its'} other category.`:'It has no templates.';
+ return `<b>Delete the “${esc(nm)}” category?</b><p>${what} This can’t be undone.</p><div class="ask-r"><button class="btn" data-a="askNo">Cancel</button><button class="btn red" data-a="askYes">Delete</button></div>`};
+const ask=e.ask?`<div class="ask"><div class="ask-c" role="alertdialog" aria-label="${e.ask.t==='del'?'Delete template':e.ask.t==='cat'?'Delete category':'Discard changes'}">${e.ask.t==='cat'?askCat():e.ask.t==='del'
  ?`<b>Delete “${esc(T[e.i][1])}”?</b><p>It will be removed from ${names.length?esc(names.join(' and ')):'your templates'}. This can’t be undone.</p><div class="ask-r"><button class="btn" data-a="askNo">Cancel</button><button class="btn red" data-a="askYes">Delete</button></div>`
  :`<b>Discard your changes?</b><p>${e.i?`The edits to “${esc(T[e.i][1])}” haven’t been saved.`:'This new template hasn’t been saved.'}</p><div class="ask-r"><button class="btn" data-a="askNo">Keep editing</button><button class="btn red" data-a="askYes">Discard</button></div>`}</div></div>`:'';
 return `<div class="scrim"><div class="modal tm" role="dialog" aria-label="Templates">
-<aside class="lib"><div class="itabs lib-t">${[['p','Trainees'],['c','Classes']].map(([v,l])=>`<button class="${e.lib===v?'on':''}" data-a="tlib" data-v="${v}">${l}</button>`).join('')}</div>
+<aside class="lib"><div class="sp-h"><button class="ib" data-a="edBack" aria-label="Back to templates">${I('left',18)}</button>Manage templates</div><div class="itabs lib-t">${[['p','Trainees'],['c','Classes']].map(([v,l])=>`<button class="${e.lib===v?'on':''}" data-a="tlib" data-v="${v}">${l}</button>`).join('')}</div>
 <div class="lib-s">${lib}</div>
-<button class="lib-new${e.i?'':' on'}" data-a="libNew">${I('plus',16)}New template</button></aside>
-<div class="ed"><div class="ed-h"><input id="tname" class="ed-name" value="${esc(e.name)}" placeholder="Template name" aria-label="Template name" maxlength="40">${e.i?`<button class="xbtn${e.menu==='more'?' on':''}" data-a="edMenu" data-v="more" aria-label="More actions" aria-haspopup="menu" aria-expanded="${e.menu==='more'}">${I('more',17)}</button>`:''}<button class="xbtn" data-a="closeEditor" aria-label="Close">${I('x',15)}</button>${e.menu==='more'?menu:''}</div>
+<button class="tmanage lib-new${e.i||e.none?'':' on'}" data-a="libNew">${I('plus',14)}New template</button></aside>
+${e.none?`<div class="ed"><p class="ed-0">Select a template to edit it</p></div>`
+:`<div class="ed"><div class="ed-h"><input id="tname" class="ed-name" value="${esc(e.name)}" placeholder="Template name" aria-label="Template name" maxlength="40">${e.i?`<button class="xbtn${e.menu==='more'?' on':''}" data-a="edMenu" data-v="more" aria-label="More actions" aria-haspopup="menu" aria-expanded="${e.menu==='more'}">${I('more',17)}</button>`:''}${e.menu==='more'?menu:''}</div>
 <div class="ed-box"><div class="ed-hl" id="thl" aria-hidden="true">${hl}</div><textarea id="ttext" aria-label="Message" placeholder="${isC?'Hi everyone, …':'Hi {first_name}, …'}">${esc(e.text)}</textarea></div>
 <div class="ed-ft"><span class="ed-m"><button class="tbtn${e.menu==='var'?' on':''}" data-a="edMenu" data-v="var" aria-haspopup="menu" aria-expanded="${e.menu==='var'}">${I('plus',15)}<span>Add a field</span></button>${e.menu==='var'?menu:''}</span>
 <span class="ed-m"><button class="tbtn${e.menu==='cat'?' on':''}" data-a="edMenu" data-v="cat" aria-haspopup="menu" aria-expanded="${e.menu==='cat'}"><span>${names.length?esc(names.join(', ')):'Category'}</span>${I('down',15)}</button>${e.menu==='cat'?menu:''}</span>
-<span class="grow"></span>${dirty
- ?`<button class="btn" data-a="closeEditor">Cancel</button><button class="btn g" data-a="saveTpl" ${ok?'':'disabled'}>Save</button>`
- :`${e.i?'<span class="ed-ok">Saved</span>':''}${use?`<button class="btn g" data-a="useEd">${use}</button>`:''}`}</div></div>${ask}</div></div>`}
+<span class="grow"></span>${dirty||!e.i
+ ?`<button class="btn" data-a="edCancel">Cancel</button><button class="btn g" data-a="saveTpl" ${ok?'':'disabled'}>Save</button>`
+ :`${e.i?'<span class="ed-ok">Saved</span>':''}${use?`<button class="btn g" data-a="useEd">${use}</button>`:''}`}</div></div>`}${ask}</div></div>`}
 
 function render(){const keep=document.activeElement&&document.activeElement.id;const pos=keep&&document.activeElement.selectionStart;
 const nlEl=document.getElementById('nmlist');const nlTop=nlEl?nlEl.scrollTop:0;const th=document.getElementById('thread');const atBottom=!th||th.scrollTop+th.clientHeight>=th.scrollHeight-20;
@@ -599,21 +612,33 @@ sendBc(){const b=nmTo(),text=S.bcText.trim(),at=(S.att.new||[]).length?S.att.new
 xcal(){S.xcal=!S.xcal;S.nm.more=false;S.vmenu=false;S.fmenu=false;S.anchor=new Date(S.day)},vmenu(){S.vmenu=!S.vmenu;S.fmenu=false},setView(el){S.xview=el.dataset.v;S.vmenu=false;S.anchor=new Date(NOW)},
 shift(el){const d=+el.dataset.d,a=S.anchor;S.anchor=S.xview==='Week'?addD(a,7*d):S.xview==='Month'?new Date(a.getFullYear(),a.getMonth()+d,1):new Date(a.getFullYear()+d,0,1)},
 toWeek(el){S.anchor=new Date(+el.dataset.t);S.xview='Week'},toMonth(el){S.anchor=new Date(S.anchor.getFullYear(),+el.dataset.m,1);S.xview='Month'},
-newTpl(){const a=S.panel==='new'&&S.sel.size?'c':'p';const first=catSet(a).map(c=>tplsOf(a).find(x=>(x.t[4]||[]).includes(c[0]))).find(Boolean);S.editor=first?edLoad(first.k,a):edBlank(a);S.tpl=false},
+newTpl(){S.editor=edNone(S.panel==='new'&&S.sel.size?'c':'p');S.tmOpen=null;S.tpl=false},   // opens neutral: every category closed, no template picked
 edLeave(go){const e=S.editor;if(edDirty())e.ask={t:'leave',go};else go()},
 libNew(){A.edLeave(()=>{S.editor=edBlank(S.editor.lib);edFocus()})},
 editTpl(el){const k=+el.dataset.i;if(k===S.editor.i)return;A.edLeave(()=>{S.editor=edLoad(k,S.editor.lib)})},
 edMenu(el){const e=S.editor,v=el.dataset.v;e.menu=e.menu===v?null:v;e.ncat=null},
 dupTpl(){const e=S.editor;S.editor={i:0,lib:e.lib,name:(e.name+' copy').slice(0,40),aud:e.aud,cats:[...e.cats],text:e.text,orig:''};edFocus()},
-tlib(el){const e=S.editor;e.lib=el.dataset.v;if(!e.i&&!edDirty()){e.aud=e.lib;e.cats=[];e.orig=edSig(e)}},
+tlib(el){const e=S.editor;e.lib=el.dataset.v;if(!e.i&&!edDirty()){e.aud=e.lib;e.cats=[];e.orig=edSig(e)}S.tmOpen=(e.aud===e.lib&&catOf(e.cats,e.lib))||null},
+tmCat(el){const v=el.dataset.v;S.tmOpen=S.tmOpen===v?null:v},catDel(el){S.editor.ask={t:'cat',key:el.dataset.v}},
+edCancel(){const e=S.editor;A.edLeave(()=>{S.editor=e.i?edLoad(e.i,e.lib):edNone(e.lib)})},   // Cancel drops the edits and stays in the window
+edBack(){A.edLeave(()=>{S.editor=null;S.tpl=true;S.tplFresh=true})},   // one step back: the Templates popover, on the category it was showing
+catMenu(el){const e=S.editor,v=el.dataset.v;e.cmenu=e.cmenu===v?null:v},
+catRen(el){const e=S.editor,key=el.dataset.v;e.ren={key,v:catSet(e.lib).find(c=>c[0]===key)[2]};setTimeout(()=>{const x=document.getElementById('tcren');if(x){x.focus();x.select()}})},
+catRenOk(){const e=S.editor,r=e.ren;e.ren=null;if(!r)return;const n=r.v.trim(),set=catSet(e.lib);if(n&&!set.some(c=>c[0]!==r.key&&c[2].toLowerCase()===n.toLowerCase()))set.find(c=>c[0]===r.key)[2]=n},
 ncat(){S.editor.ncat='';setTimeout(()=>{const el=document.getElementById('tncat');if(el)el.focus()})},
 ncatAdd(){const e=S.editor,n=(e.ncat||'').trim(),set=catSet(e.aud);e.ncat=null;if(!n)return;const had=set.find(c=>c[2].toLowerCase()===n.toLowerCase());const key=had?had[0]:'u'+Date.now().toString(36);if(!had)set.push([key,'tag',n]);if(!e.cats.includes(key))e.cats.push(key)},
 delTpl(){S.editor.ask={t:'del'}},askNo(){S.editor.ask=null},
-askYes(){const e=S.editor,a=e.ask;e.ask=null;if(a.t==='del'){T[e.i][5]='x';S.editor=edBlank(e.lib);toast('Template deleted')}else a.go()},
+askYes(){const e=S.editor,a=e.ask;e.ask=null;if(a.t==='del'){T[e.i][5]='x';S.editor=edNone(e.lib);toast('Template deleted')}
+ else if(a.t==='cat'){const set=catSet(e.lib),clean=!edDirty();                                  // a template left with no category goes with it
+  tplsOf(e.lib).forEach(({t})=>{const c=t[4]||[];if(c.includes(a.key)){c.splice(c.indexOf(a.key),1);if(!c.length)t[5]='x'}});
+  set.splice(set.findIndex(c=>c[0]===a.key),1);if(S.tmOpen===a.key)S.tmOpen=null;
+  if(e.i&&T[e.i][5]==='x')S.editor=edNone(e.lib);else if(e.aud===e.lib&&e.cats.includes(a.key)){e.cats.splice(e.cats.indexOf(a.key),1);if(clean)e.orig=edSig(e)}
+  toast('Category deleted')}
+ else a.go()},
 useEd(){const i=S.editor.i;S.editor=null;A.useTpl({dataset:{i}})},
 closeEditor(){A.edLeave(()=>{S.editor=null})},
 tcat(el){const c=S.editor.cats,v=el.dataset.v;c.includes(v)?c.splice(c.indexOf(v),1):c.push(v)},tvar(el){const ta=document.getElementById('ttext');const v=`{${el.dataset.v}}`;const s=ta.selectionStart??S.editor.text.length;S.editor.text=S.editor.text.slice(0,s)+v+S.editor.text.slice(s)},
-saveTpl(){const e=S.editor;if(!(e.name&&e.text&&e.cats.length))return;setTimeout(()=>cheer(`Saved. “${e.name}” is ready for next time.`));if(e.i){const t=T[e.i];t[0]=e.name.slice(0,11);t[1]=e.name;t[3]=e.text;t[4]=[...e.cats];t[5]=e.aud==='c'?'c':t[5]==='g'?'g':undefined}else{T.push([e.name.slice(0,11),e.name,'#14ea78',e.text,[...e.cats],...(e.aud==='c'?['c']:[])]);e.i=T.length-1}e.lib=e.aud;e.orig=edSig(e);toast('Template saved')}};
+saveTpl(){const e=S.editor;if(!(e.name&&e.text&&e.cats.length))return;setTimeout(()=>cheer(`Saved. “${e.name}” is ready for next time.`));if(e.i){const t=T[e.i];t[0]=e.name.slice(0,11);t[1]=e.name;t[3]=e.text;t[4]=[...e.cats];t[5]=e.aud==='c'?'c':t[5]==='g'?'g':undefined}else{T.push([e.name.slice(0,11),e.name,'#14ea78',e.text,[...e.cats],...(e.aud==='c'?['c']:[])]);e.i=T.length-1}e.lib=e.aud;e.orig=edSig(e);if(!e.cats.includes(S.tmOpen))S.tmOpen=catOf(e.cats,e.aud);toast('Template saved')}};
 /* ---- inbox row <-> trainee panel: the avatar and the name travel between the row and the panel header ---- */
 const MO={d:340,e:'cubic-bezier(.22,.9,.24,1)'};let convTop=0;
 const noMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -656,9 +681,12 @@ stage.addEventListener('wheel',e=>{const over=e.target.closest&&e.target.closest
  if(x>=84){SW.lock=1;SW.lt=setTimeout(()=>SW.lock=0,260);const k=m.dataset.k;swEnd();A.mReply({dataset:{k}});render();return}
  SW.t=setTimeout(swEnd,160)},{passive:false});
 const KEEP_MENUS=new Set(['menu','notif','fmenu','vmenu','schedPop','tcat','tvar','setFilter','setView','pickMode','pickDay','pickTime','pickMonth']);
+let scrimDown=false;stage.addEventListener('mousedown',e=>{scrimDown=e.target.classList.contains('scrim')});   // a drag that starts inside the window and ends outside it is not a click outside
 stage.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
- if(!el){if(S.editor&&S.editor.menu&&!e.target.closest('.edm')){S.editor.menu=null;render();return}if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.mact){S.mact=null;render();return}if(S.palOpen){S.palOpen=false;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||S.attPop||S.tpl||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=S.attPop=S.tpl=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.xcal,.scrim,.toast,.npanel,#mascot')){A.closeInbox();render()}return}
- const a=el.dataset.a;if(S.editor&&!['edMenu','tcat','ncat'].includes(a))S.editor.menu=null;if(a!=='tpl'&&a!=='tplTab')S.tpl=false;if(!['attPop','attTab','attPrev','attPrevNo','attPick'].includes(a))S.attPop=false;if(a!=='mReact'&&a!=='mRemind'&&a!=='mEmoji')S.mact=null;if(a!=='pal'&&a!=='setPal'&&a!=='palNew'&&a!=='palDel')S.palOpen=false;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
+ if(!el){if(S.editor&&(S.editor.menu||S.editor.cmenu)&&!e.target.closest('.edm')){S.editor.menu=S.editor.cmenu=null;render();return}
+  if(S.editor&&scrimDown&&e.target.classList.contains('scrim')){if(!S.editor.ask)A.closeEditor();render();return}   /* around the templates window: close it, back to the chat */
+  if(e.target.closest('.spop')||e.target.closest('.palpop'))return;if(S.mact){S.mact=null;render();return}if(S.palOpen){S.palOpen=false;render();return}if(S.menu||S.fmenu||S.vmenu||S.schedPop||S.attPop||S.tpl||(S.notif&&!e.target.closest('.npanel'))){S.menu=S.fmenu=S.vmenu=S.schedPop=S.attPop=S.tpl=false;if(!e.target.closest('.npanel'))S.notif=false;render();return}if(S.rail&&!S.panel&&!S.editor&&!e.target.closest('.rail,.dock,.xcal,.scrim,.toast,.npanel,#mascot')){A.closeInbox();render()}return}
+ const a=el.dataset.a;if(S.editor&&!['edMenu','tcat','ncat'].includes(a))S.editor.menu=null;if(S.editor&&a!=='catMenu')S.editor.cmenu=null;if(a!=='tpl'&&a!=='tplTab')S.tpl=false;if(!['attPop','attTab','attPrev','attPrevNo','attPick'].includes(a))S.attPop=false;if(a!=='mReact'&&a!=='mRemind'&&a!=='mEmoji')S.mact=null;if(a!=='pal'&&a!=='setPal'&&a!=='palNew'&&a!=='palDel')S.palOpen=false;if(!KEEP_MENUS.has(a)){S.menu=false;S.fmenu=false;S.vmenu=false;if(a!=='pickSched'&&a!=='pickCustom')S.schedPop=false}
  if(A[a]){const mo=railSnap(a,el),nm=noteSnap(a);A[a](el);render();if(mo)railPlay(mo);if(nm)notePlay(nm);if(a==='nEdit'||a==='nOpen'){const x=document.getElementById('ntext');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}}if(a==='addItem'||a==='editItem'){const ce=document.getElementById('cedit');if(ce){ce.focus();ce.setSelectionRange(ce.value.length,ce.value.length)}}if(a==='openChat'||a==='send'){const t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight}}});
 for(const ev of ['mouseover','focusin'])stage.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('.tp-cat');if(b)tplShow(b)});
 stage.addEventListener('input',e=>{const t=e.target;if(t.id==='ntext'){S.nText=t.value;const b=document.getElementById('nsend');if(b)b.disabled=!t.value.trim();return}
@@ -670,16 +698,19 @@ stage.addEventListener('input',e=>{const t=e.target;if(t.id==='ntext'){S.nText=t
  else if(t.id==='cedit'){S.edit.text=t.value}
  else if(t.id==='tname'){S.editor.name=t.value;render()}
  else if(t.id==='tncat'){S.editor.ncat=t.value}
+ else if(t.id==='tcren'){S.editor.ren.v=t.value}
  else if(t.id==='ttext'){S.editor.text=t.value;render()}});
 stage.addEventListener('scroll',e=>{if(e.target.id==='ttext'){const h=document.getElementById('thl');if(h)h.scrollTop=e.target.scrollTop}},true);
-stage.addEventListener('focusout',e=>{if(e.target.id==='tncat'&&S.editor&&S.editor.ncat!=null&&e.target.isConnected){A.ncatAdd();render()}});
+stage.addEventListener('focusout',e=>{if(e.target.id==='tncat'&&S.editor&&S.editor.ncat!=null&&e.target.isConnected){A.ncatAdd();render()}
+ if(e.target.id==='tcren'&&S.editor&&S.editor.ren&&e.target.isConnected){A.catRenOk();render()}});
 stage.addEventListener('change',e=>{if(e.target.id==='ptime'){S.pick.t=e.target.value;render()}if(e.target.id==='pdate'){A.pickDay({dataset:{t:e.target.value}});render()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='cedit'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.saveItem();render();return}
  if(e.target.id==='cedit'&&e.key==='Escape'){S.edit=null;render();return}
  if(e.target.id==='nmq'){if(e.key==='Enter'){e.preventDefault();if(!S.nm.q.trim()){A.nmDone();render();return}if(S.nm.q.trim()){const m=nmMatches();if(m[0]&&!nmIdx().has(m[0].i))A.selClient({dataset:{i:m[0].i}});S.nm.q='';render()}return}}
  if(e.target.id==='draft'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.send();render()}
+ if(e.target.id==='tcren'&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')S.editor.ren=null;else A.catRenOk();render();return}
  if(e.target.id==='tncat'&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')S.editor.ncat=null;else A.ncatAdd();render();return}
- if(e.key==='Escape'){S.palOpen=false;S.mact=null;S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=S.attPop=false;if(S.editor){if(S.editor.ask)S.editor.ask=null;else if(S.editor.menu)S.editor.menu=null;else A.closeEditor()}else if(S.tpl)S.tpl=false;render()}
+ if(e.key==='Escape'){S.palOpen=false;S.mact=null;S.menu=S.notif=S.fmenu=S.vmenu=S.schedPop=S.attPop=false;if(S.editor){if(S.editor.ask)S.editor.ask=null;else if(S.editor.menu||S.editor.cmenu)S.editor.menu=S.editor.cmenu=null;else A.edBack()}else if(S.tpl)S.tpl=false;render()}
  if(e.key==='Tab'&&S.chat&&!S.draft[S.chat]){const c=C.find(x=>x.id===S.chat);if(suggestFor(c)&&!S.reply[c.id]){e.preventDefault();A.useSuggest();render()}}});
 render();
 }

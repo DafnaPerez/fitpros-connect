@@ -5,7 +5,7 @@ PICTURE: the app itself at 1920×1080, Propi training on the top bar.
 COLOUR and TYPE: two themes. The dashboard is light (chalk) or dark (forest); the side nav and the whole messaging layer are always ink. Lime #14EA78 is a fill only. Outfit throughout.
 LAYOUT: a stage scaled to the viewer, 1920×1080 at 16:9 and wider or taller to fill any other window, inbox rail on the right, panels docked to it.
 */
-:root{color-scheme:dark;--bg:#0c110d;--panel:#161b17;--panel2:#1d2520;--card:#27302b;--card2:#222a25;--line:rgba(var(--ov),.08);--ov:255,255,255;--ga:var(--d-pos);--ink:#e8ede9;--mu:#b4c2b8;--mu2:#8f9c93;--g:#14ea78;--gr:20,234,120;--gd:#001c0b;--red:#e5261c;--amb:#ffb83f}
+:root{color-scheme:dark;--bg:#0c110d;--panel:#161b17;--panel2:#1d2520;--card:#27302b;--card2:#222a25;--line:rgba(var(--ov),.08);--ov:255,255,255;--ga:var(--d-pos);--ink:#e8ede9;--mu:#b4c2b8;--mu2:#8f9c93;--g:#14ea78;--gr:20,234,120;--gd:#001c0b;--red:#e5261c;--amb:#f0c871;--ambr:240,200,113}
 /* dashboard theme: light ("chalk") is the default, dark ("forest") via data-theme on <html> */
 :root{--d-page:linear-gradient(180deg,#e9f4e6,#dfefda 420px);--d-ring:#e5f1e0;--d-card:linear-gradient(180deg,#fff,#f6faf4);--d-inner:#eef6ed;--d-inner-sh:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(14,21,15,.09);--d-border:#ccdbc9;--d-cb:#ccdbc9;--d-cbt:#ccdbc9;--d-shadow:0 2px 4px rgba(14,21,15,.07),0 24px 42px -18px rgba(14,21,15,.34);--d-ink:#0d1510;--d-pink:#0d1510;--d-pmu:#3d4c42;--d-mu:#3d4c42;--d-mu2:#59675d;--d-pos:#06783b;--d-blue:#2f5fd0;--d-track:#151d18;--d-rk:#151d18;--d-rkc:#14ea78;--d-horn:#0d1510}
 :root[data-theme=dark]{--d-page:linear-gradient(135deg,#1f653d,#0a4328);--d-ring:#185532;--d-card:linear-gradient(180deg,#161b17,#0c100d);--d-inner:#1a201b;--d-inner-sh:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.25);--d-border:rgba(255,255,255,.1);--d-cb:rgba(255,255,255,.08);--d-cbt:rgba(255,255,255,.17);--d-shadow:0 2px 3px rgba(0,0,0,.45),0 24px 44px -16px rgba(0,0,0,.7);--d-ink:#e8ede9;--d-pink:#e8ede9;--d-pmu:#c4dfcc;--d-mu:#b5c1b9;--d-mu2:#8d9990;--d-pos:#14ea78;--d-blue:#73a0ff;--d-track:rgba(255,255,255,.14);--d-rk:rgba(var(--gr),.16);--d-rkc:#49f195;--d-horn:#fff}
@@ -107,7 +107,7 @@ input,textarea{font:inherit;letter-spacing:inherit;color:var(--ink)}
 :root[data-theme=dark] .sec-t{color:#f7f9f7}
 /* light theme for the messaging layer and the bars: the same tokens, restated. Surfaces keep their order (wells below panels below cards);
    --ov is the colour of every veil, border and hover (white on dark, ink on light); --ga is the accent when it is used as text */
-:root[data-theme=light]{color-scheme:light;--ov:13,21,16;--bg:#f5f9f3;--panel:#f8fbf6;--panel2:#eef4eb;--card:#ffffff;--card2:#f2f6f0;--ink:#0d1510;--mu:#3d4c42;--mu2:#59675d;--amb:#8a5a00;--t-090b0a:#e9f0e6;--t-0a0c0b:#ffffff;--t-0c0e0c:#e9f0e6;--t-0c0f0d:#eef4ec;--t-0c110d:#f5f9f3;--t-0d100d:#f4f8f2;--t-0d100e:#ffffff;--t-111511:#f0f5ed;--t-111512:#edf3ea;--t-121612:#f5f9f3;--t-141915:#f5f9f3;--t-161b17:#f8fbf6;--t-161d17:#151d18;--t-191e1a:#ffffff;--t-1c221d:#f0f5ed;--t-1e251f:#eef4eb;--t-212822:#ffffff;--t-222923:#edf7ee;--t-232a24:#f2f6f0;--t-232b25:#e1eadd;--t-242b25:#e8efe5;--t-28302a:#ffffff;--t-28312a:#e6ede2;--t-2b342d:#ffffff;--t-2e3730:#f0f5ed;--t-3a3d39:#cdd8ca;--t-909c92:#59675d;--t-9aaaa2:#4f5d54;--t-b5c2b7:#3d4c42;--t-e9fbe9:#16201a;--t-f0f5f1:#0d1510}
+:root[data-theme=light]{color-scheme:light;--ov:13,21,16;--bg:#f5f9f3;--panel:#f8fbf6;--panel2:#eef4eb;--card:#ffffff;--card2:#f2f6f0;--ink:#0d1510;--mu:#3d4c42;--mu2:#59675d;--amb:#735605;--t-090b0a:#e9f0e6;--t-0a0c0b:#ffffff;--t-0c0e0c:#e9f0e6;--t-0c0f0d:#eef4ec;--t-0c110d:#f5f9f3;--t-0d100d:#f4f8f2;--t-0d100e:#ffffff;--t-111511:#f0f5ed;--t-111512:#edf3ea;--t-121612:#f5f9f3;--t-141915:#f5f9f3;--t-161b17:#f8fbf6;--t-161d17:#151d18;--t-191e1a:#ffffff;--t-1c221d:#f0f5ed;--t-1e251f:#eef4eb;--t-212822:#ffffff;--t-222923:#edf7ee;--t-232a24:#f2f6f0;--t-232b25:#e1eadd;--t-242b25:#e8efe5;--t-28302a:#ffffff;--t-28312a:#e6ede2;--t-2b342d:#ffffff;--t-2e3730:#f0f5ed;--t-3a3d39:#cdd8ca;--t-909c92:#59675d;--t-9aaaa2:#4f5d54;--t-b5c2b7:#3d4c42;--t-e9fbe9:#16201a;--t-f0f5f1:#0d1510}
 /* the dashboard keeps its own veils */
 .dash{--ov:255,255,255}
 /* on light, depth comes from soft ink shadows, not from black ones */
@@ -150,6 +150,7 @@ input,textarea{font:inherit;letter-spacing:inherit;color:var(--ink)}
 
 /* notifications */
 .ibtn.on{background:var(--t-161d17);color:var(--g)}
+:root[data-theme=light] .ibtn.on{background:rgba(var(--gr),.24);color:var(--d-pos);box-shadow:inset 0 0 0 1px rgba(var(--gr),.6),var(--d-shadow)}   /* open, on the light dashboard: a tint of the accent, not the dark panel */
 /* horns and dumbbells are white on the dark page and ink on the light one */
 .propi .horn,.propi .wt{fill:var(--d-horn)}
 .xbtn{width:30px;height:30px;border-radius:50%;background:rgba(var(--ov),.06);display:grid;place-items:center;color:var(--mu)}
@@ -228,7 +229,7 @@ input,textarea{font:inherit;letter-spacing:inherit;color:var(--ink)}
 /* a quiet tint of the accent: low chroma (also inside what the screen can show, so the hue does not drift) and a little see-through */
 .msg.out{background:color-mix(in oklab,oklch(from var(--g) .5 .095 h) 80%,transparent);color:#fff;margin-left:auto}
 .msg .meta{display:block;font-size:11px;opacity:.7;margin-top:4px}
-.sys{margin:8px auto;width:fit-content;font-size:12.5px;font-weight:500;color:var(--amb);background:rgba(255,184,63,.12);border-radius:14px;padding:6px 12px;position:relative}
+.sys{margin:8px auto;width:fit-content;font-size:12.5px;font-weight:500;color:var(--amb);background:rgba(var(--ambr),.12);border-radius:14px;padding:6px 12px;position:relative}
 .comp{padding:12px 14px 14px;flex:none;border-top:1px solid rgba(var(--ov),.08)}
 .reply{background:var(--t-0a0c0b);border:1px solid rgba(var(--ov),.1);border-radius:12px;padding:10px 14px;position:relative}
 .reply textarea{width:100%;background:none;border:0;outline:0;resize:none;font-size:14px;line-height:1.4;height:22px;max-height:96px}
@@ -382,11 +383,11 @@ textarea.chip{border:1px solid var(--line);border-radius:16px;padding:6px 12px;f
 /* the screen is dimmed anyway, so the popover takes real room */
 /* centred on the screen, like the Manage templates window it leads to */
 .spop.tpop{left:calc(50% - 390px);right:auto;top:calc(50% - 190px);bottom:auto;width:780px;height:380px;padding:0;display:grid;grid-template-columns:232px minmax(0,1fr)}
-.tpop .sp-h{font-size:16px;padding:10px 12px 8px}
+.tpop .sp-h,.lib .sp-h{font-size:16px;padding:10px 12px 8px}
 .tp-c{display:flex;flex-direction:column;gap:2px;padding:8px;border-right:1px solid rgba(var(--ov),.08);min-height:0}
 .tp-c .grow{flex:1}
-.tp-cat{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 8px 0 12px;border-radius:9px;font-size:15px;font-weight:400;color:var(--q);text-align:left}
-.tp-cat .svgi{opacity:0}
+.tp-cat,.lg-h{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 8px 0 12px;border-radius:9px;font-size:15px;font-weight:400;color:var(--q);text-align:left}
+.tp-cat .svgi{opacity:0}.lg-h{width:100%}
 .tp-cat.on{background:rgba(var(--ov),.09);color:var(--ink)}.tp-cat.on .svgi{opacity:.7}
 .tp-l{min-height:0;overflow-y:auto;padding:8px;scrollbar-width:thin}
 .tp-p.on{display:flex;flex-direction:column;gap:4px}
@@ -434,7 +435,7 @@ textarea.chip{border:1px solid var(--line);border-radius:16px;padding:6px 12px;f
 .it-t{font-size:14px;line-height:1.4}
 .it-m{display:flex;align-items:center;gap:8px;margin-top:3px}
 .it-m time,.feed time{font-size:12px;color:var(--mu2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.it .tag{font-size:11px;font-weight:500;color:var(--amb);background:rgba(255,184,63,.12);border-radius:5px;padding:1px 6px}
+.it .tag{margin-top:0;font-size:11px;font-weight:500;color:var(--amb);background:rgba(var(--ambr),.12);border-radius:5px;padding:1px 6px}
 .it-a{position:absolute;right:6px;top:6px;display:none;gap:2px;background:var(--t-28312a);border-radius:8px;padding:2px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .it:hover .it-a,.it:focus-within .it-a{display:flex}
 .it-a button{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--mu)}
@@ -537,8 +538,10 @@ textarea.chip{border:1px solid var(--line);border-radius:16px;padding:6px 12px;f
 .cx-dots i.on{background:var(--g)}
 .cp .sec:first-of-type{margin-top:0}
 .cp .sec h4{display:flex;align-items:center;gap:7px}
-.cp .sec.warn{background:rgba(255,184,63,.08);border-color:rgba(255,184,63,.3)}
+/* the card keeps the panel's own colour, a step lifted toward the caution tone (mixed in oklch, so it never turns brown); the line, the icon and the tag carry the tone */
+.cp .sec.warn{background:color-mix(in oklch,rgb(var(--ambr)) 7%,var(--panel));border-color:rgba(var(--ambr),.34)}
 .cp .sec.warn h4 .svgi{color:var(--amb)}
+:root[data-theme=light] :is(.cp .sec.warn,.cx-miss){background:color-mix(in oklch,rgb(var(--ambr)) 22%,var(--panel));border-color:rgba(var(--ambr),.75)}   /* on light the tint is the bright tone, not the dark one the text uses */
 .cp .sec .ppc{margin-left:auto;font-size:15px}
 .cp .sec>header+.prog{margin:6px 0 6px}
 .cp .it .tag{font-size:12px;padding:1px 7px}
@@ -591,7 +594,7 @@ textarea.chip{border:1px solid var(--line);border-radius:16px;padding:6px 12px;f
 .nm-sh{padding-right:4px}
 /* client panel: goal line and missed-session flag */
 .cx-id p span{color:var(--mu2);margin-right:6px}.cx-id p{color:var(--ink)}
-.cx-miss{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:10px 14px;border-radius:12px;background:rgba(255,184,63,.08);border:1px solid rgba(255,184,63,.3);font-size:14.5px}
+.cx-miss{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:10px 14px;border-radius:12px;background:color-mix(in oklch,rgb(var(--ambr)) 7%,var(--panel));border:1px solid rgba(var(--ambr),.34);font-size:14.5px}
 .cx-miss .svgi{color:var(--amb);flex:none}.cx-miss b{font-weight:500}
 .dchs{justify-content:center;gap:16px;margin:18px 0 0;font-size:13.5px}
 .dock.bye{transition:opacity .3s}
@@ -629,32 +632,41 @@ textarea.chip{border:1px solid var(--line);border-radius:16px;padding:6px 12px;f
 
 
 /* ---- templates window: library on the left, editor on the right ---- */
-.modal.tm{position:relative;width:880px;height:520px;padding:0;gap:0;grid-template-columns:232px minmax(0,1fr)}
-.lib{display:flex;flex-direction:column;min-height:0;border-radius:17px 0 0 17px;background:var(--t-111511);border-right:1px solid var(--line)}
-.itabs.lib-t{margin:16px 14px 6px}
+/* it speaks the language of the Templates popover: the same surface, the same column, the same rows */
+.modal.tm{position:relative;width:880px;height:520px;padding:0;gap:0;grid-template-columns:232px minmax(0,1fr);background:var(--t-212822);border-color:rgba(var(--ov),.12);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.lib{display:flex;flex-direction:column;gap:2px;min-height:0;padding:8px;border-right:1px solid rgba(var(--ov),.08)}
+.itabs.lib-t{margin:2px 4px 8px}
 .lib-t button:not(.on),.modal.tm .ed-ok{color:var(--q)}
-.lib-s{flex:1;min-height:0;overflow-y:auto;padding:0 10px 10px}
-.lg-h{display:flex;justify-content:space-between;align-items:baseline;padding:22px 10px 8px 14px;font-size:13px;font-weight:500;color:var(--q)}
-.lg-h span{font-weight:400;font-size:12px}
-.lg:first-child .lg-h{padding-top:10px}
-.lr{display:block;width:100%;text-align:left;height:38px;padding:0 10px 0 14px;border-radius:8px;font-size:15px;font-weight:400;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .12s}
-.lr:hover{background:rgba(var(--ov),.07)}
-.lr.on{background:rgba(var(--gr),.13);color:var(--ga);font-weight:500}
-.lr-0{margin:0;padding:6px 14px;font-size:13px;color:var(--mu2)}
-.lib-new{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;margin:10px 14px 16px;border-radius:10px;border:1px solid rgba(var(--ov),.14);font-size:14px;font-weight:500;color:var(--ink);flex:none}
-.lib-new:hover{background:rgba(var(--ov),.07)}
-.lib-new{color:var(--ga);border-color:rgba(var(--gr),.35)}.lib-new:hover{background:rgba(var(--gr),.1)}
-.lib-new.on{border-color:rgba(var(--gr),.6);background:rgba(var(--gr),.12)}
-.ed{display:flex;flex-direction:column;min-width:0;min-height:0;padding:20px 22px 20px 24px;gap:14px}
-.ed-h{position:relative;display:flex;align-items:center;gap:6px}
-.ed-name{flex:1;min-width:0;height:36px;padding:0 8px;margin-left:-8px;border:0;border-radius:8px;background:none;outline:0;font-size:20px;font-weight:500;color:var(--ink)}
+.lib-s{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin}
+/* a category row is the popover's row (.tp-cat); here a click opens it, so the arrow is always there and turns */
+.lg{flex:none}.lg-r{position:relative}
+.lg-h .svgi{opacity:.45;transition:transform .14s}
+.lg-r:hover .lg-h,.lg-r.on .lg-h,.lg-h:focus-visible{background:rgba(var(--ov),.09);color:var(--ink)}   /* the row stays lit while the pointer is on its "more" button */
+.lg-h.on{color:var(--ink)}.lg-h.on .svgi{opacity:.7;transform:rotate(90deg)}
+.lg-x{position:absolute;right:29px;top:8px;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--q);opacity:0}
+.lg-r:hover .lg-x,.lg-x:focus-visible,.lg-x.on{opacity:1}
+.lg-x:hover,.lg-x.on{background:rgba(var(--ov),.1);color:var(--ink)}
+.edm.lgm{left:auto;right:8px;bottom:auto;top:38px;min-width:148px;z-index:5}
+.lg-in{display:block;width:100%;height:42px;padding:0 11px;border-radius:9px;border:1px solid rgba(var(--gr),.55);background:none;outline:0;font-size:15px;color:var(--ink)}
+.ed-0{flex:1;display:grid;place-items:center;margin:0;font-size:15px;color:var(--q)}
+.lg-l{display:flex;flex-direction:column;gap:2px;padding:2px 0 6px}
+/* a template's name is the quiet label it is in the popover; the open one turns to ink on a neutral row, never the accent */
+.lr{display:block;width:100%;text-align:left;height:34px;padding:0 10px 0 24px;border-radius:9px;font-size:13px;font-weight:500;color:var(--q);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr:hover,.lr:focus-visible{background:rgba(var(--ov),.08)}
+.lr.on{background:rgba(var(--ov),.09);color:var(--ink)}
+.lr-0{margin:0;padding:6px 24px 8px;font-size:13px;color:var(--q)}
+.lib-new{display:flex;align-items:center;gap:6px;flex:none}.lib-new.on{color:var(--ink)}
+.ed{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 8px 8px;gap:7px}
+.ed-h{position:relative;display:flex;align-items:center;gap:6px}.ed-h .xbtn{margin-right:6px}
+/* the name and the message start on one line: the same left edge, the same inset for the text */
+.ed-name{flex:1;min-width:0;height:38px;padding:0 14px;border:0;border-radius:10px;background:none;outline:0;font-size:16px;font-weight:500;color:var(--ink)}
 .ed-name::placeholder{color:var(--mu2)}
 .ed-name:hover{background:rgba(var(--ov),.04)}.ed-name:focus{background:rgba(var(--ov),.06)}
 .ed-h .xbtn.on{background:rgba(var(--ov),.1);color:var(--ink)}
 /* the message: a layer paints the text with its {fields} tinted, and the textarea on top carries only the caret */
-.ed-box{position:relative;flex:1;min-height:0;border-radius:12px;background:var(--t-111511);border:1px solid var(--line)}
+.ed-box{position:relative;flex:1;min-height:0;border-radius:10px;background:rgba(var(--ov),.045);border:1px solid rgba(var(--ov),.08)}
 .ed-box:focus-within{border-color:rgba(var(--gr),.5)}
-.ed-hl,.ed-box textarea{position:absolute;inset:0;margin:0;padding:14px 16px;border:0;font:inherit;font-size:16px;line-height:1.6;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;overflow-y:auto;scrollbar-width:none}
+.ed-hl,.ed-box textarea{position:absolute;inset:0;margin:0;padding:12px 13px;border:0;font:inherit;font-size:15px;line-height:1.5;letter-spacing:.012em;white-space:pre-wrap;overflow-wrap:break-word;overflow-y:auto;scrollbar-width:none}
 .ed-hl{color:var(--ink);pointer-events:none}
 .ed-hl mark{color:var(--ga);background:rgba(var(--gr),.14);border-radius:4px;box-shadow:0 0 0 2px rgba(var(--gr),.14)}
 .ed-box textarea{background:none;outline:0;resize:none;color:transparent;caret-color:var(--ink)}
@@ -665,7 +677,7 @@ textarea.chip{border:1px solid var(--line);border-radius:16px;padding:6px 12px;f
 .ed-ft .tbtn{height:34px}
 .ed-ok{font-size:13px;color:var(--mu2);margin-right:6px}
 .edm{position:absolute;left:0;bottom:calc(100% + 6px);z-index:3;min-width:190px;padding:6px;border-radius:12px;background:var(--t-212822);border:1px solid rgba(var(--ov),.12);box-shadow:0 20px 50px rgba(0,0,0,.55);animation:menuin .14s ease-out}
-.edm.top{left:auto;right:38px;bottom:auto;top:calc(100% + 4px)}
+.edm.top{left:auto;right:6px;bottom:auto;top:calc(100% + 4px)}
 .edm button{display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border-radius:8px;font-size:14px;text-align:left;white-space:nowrap}
 .edm button:hover,.edm button:focus-visible{background:rgba(var(--ov),.08)}
 .edm.cat button{justify-content:space-between}.edm.cat .svgi{color:var(--ga)}
@@ -675,7 +687,7 @@ textarea.chip{border:1px solid var(--line);border-radius:16px;padding:6px 12px;f
 
 /* templates window: search, new category, footer actions, confirmations */
 .btn.red{background:#e5484d;color:#fff}.btn.red:hover{background:#ec5d62}
-.ask{position:absolute;inset:0;z-index:4;border-radius:17px;display:grid;place-items:center;background:rgba(8,10,8,.62)}
+.ask{position:absolute;inset:0;z-index:4;border-radius:13px;display:grid;place-items:center;background:rgba(8,10,8,.62)}
 .ask-c{width:400px;padding:22px 22px 18px;border-radius:14px;background:var(--t-212822);border:1px solid rgba(var(--ov),.12);box-shadow:0 24px 60px rgba(0,0,0,.55)}
 .ask-c b{display:block;font-size:17px}
 .ask-c p{margin:8px 0 20px;font-size:14px;line-height:1.5;color:var(--mu)}
