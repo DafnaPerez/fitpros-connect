@@ -1,8 +1,10 @@
-/* FitPros CONNECT · case study: tabs, the prioritisation matrix, the embedded prototype, reading progress */
+/* FitPros CONNECT · case study: tabs, the prioritisation matrix, the embedded prototype, reading progress.
+   The same file runs the Hebrew page and the English one: every word it shows comes from the page itself. */
 (() => {
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const rtl = document.documentElement.dir === 'rtl';
 
-  /* tabs: one panel visible; arrow keys move between tabs (right-to-left page, so ArrowLeft is "next") */
+  /* tabs: one panel visible; arrow keys move between tabs (on a right-to-left page ArrowLeft is "next") */
   $$('[data-tabs]').forEach((root, n) => {
     const tabs = $$('[role=tab]', root), panels = $$('[role=tabpanel]', root);
     const show = (i, focus) => {
@@ -21,7 +23,7 @@
       panels[i].setAttribute('aria-labelledby', t.id);
       t.addEventListener('click', () => show(i));
       t.addEventListener('keydown', e => {
-        const step = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
+        const step = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[e.key];
         if (step) { e.preventDefault(); show((i + step + tabs.length) % tabs.length, true); }
         if (e.key === 'Home') { e.preventDefault(); show(0, true); }
         if (e.key === 'End') { e.preventDefault(); show(tabs.length - 1, true); }
@@ -30,20 +32,31 @@
     show(Math.max(0, tabs.findIndex(t => t.getAttribute('aria-selected') === 'true')));
   });
 
-  /* matrix: switch point of view; hovering a hypothesis lights its point, and the other way round */
+  /* matrix: switch point of view; hovering a hypothesis lights its point, and the other way round.
+     A click on either opens the hypothesis: what we assumed, and what in the research supported it. */
   const hyp = document.getElementById('hyp');
   if (hyp) {
     const matrix = hyp.querySelector('.matrix'), who = hyp.querySelector('.mx-y b');
     $$('.seg button', hyp).forEach(b => b.addEventListener('click', () => {
       $$('.seg button', hyp).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
       matrix.dataset.view = b.dataset.view;
-      who.textContent = b.dataset.view === 'coach' ? 'למאמן' : 'למתאמן';
+      who.textContent = b.dataset.who;
     }));
     const hot = (h, on) => $$(`[data-h="${h}"]`, hyp).forEach(el => el.classList.toggle('hot', on));
+    const open = (h, on) => $$('.hyp-list li', hyp).forEach(li => {
+      const is = on && li.dataset.h === h;
+      li.classList.toggle('open', is);
+      li.querySelector('button').setAttribute('aria-expanded', is);
+      li.querySelector('.hx').hidden = !is;
+      hyp.querySelector(`.pt[data-h="${li.dataset.h}"]`).classList.toggle('sel', is);
+    });
     $$('.hyp-list li, .pt', hyp).forEach(el => {
       el.addEventListener('mouseenter', () => hot(el.dataset.h, true));
       el.addEventListener('mouseleave', () => hot(el.dataset.h, false));
+      (el.matches('.pt') ? el : el.querySelector('button')).addEventListener('click', () =>
+        open(el.dataset.h, !hyp.querySelector(`.hyp-list li[data-h="${el.dataset.h}"]`).classList.contains('open')));
     });
+    open(hyp.querySelector('.hyp-list [aria-expanded=true]').closest('li').dataset.h, true);
   }
 
   /* the prototype is a fixed 1920×1080 stage: scale the frame to the width it is given */
@@ -64,18 +77,13 @@
   }
 
   /* Propi peeks in from an edge of the window when one of these comes to the middle of the screen,
-     says his line, and withdraws. Each spot has its own edge and place, so he never turns up twice the same way. */
+     says his line, and withdraws. Each spot has its own size and edge (bottom or side), so he never turns up twice the same way. */
   {
-    /* [what brings him in, how wide he is in px, 'l' when he leans in from the left edge instead of rising, what he says] */
-    const SPOTS = [
-      ['#problem h2', 150, '', 'מכאן התחלנו: המאמן פה, השיחות בוואטסאפ.'],
-      ['.statement', 300, '', 'זה המשפט שהכול נשען עליו.'],
-      ['.matrix', 190, 'l', 'כאן בחרנו על מה לוותר.'],
-      ['.flowbox', 110, '', 'כל הדרכים מובילות לכתיבה.'],
-      ['#solution h2', 240, '', 'החלק האהוב עליי.'],
-      ['#measure h2', 130, 'l', 'אני אוהב מספרים.'],
-      ['.foot', 200, '', 'זהו, הגענו לסוף. תודה!']
-    ];
+    /* [what brings him in, how wide he is in px, 'l' when he leans in from the side edge instead of rising];
+       what he says at each one is written in the page, in its language */
+    const SPOTS = [['#background h2', 150, ''], ['#problem h2', 300, ''], ['.matrix', 190, 'l'], ['.flowbox', 110, ''],
+      ['#final h3', 240, ''], ['#measure h2', 130, 'l'], ['.foot', 200, '']];
+    JSON.parse(document.getElementById('says').textContent).forEach((line, i) => SPOTS[i].push(line));
     const pk = document.querySelector('.peeker'), sign = pk.querySelector('.sign');
     let cur = null;
     pk.querySelector('.pk').append(document.querySelector('.propi-peek svg').cloneNode(true));
@@ -125,7 +133,7 @@
           const r = pk.getBoundingClientRect(), dx = e.clientX - (r.left + r.width * .5), dy = e.clientY - (r.top + r.height * .5);
           const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160) * 1.1;
           /* his body is turned when he leans in from the side, so the look is turned back into his own frame */
-          const a = pk.classList.contains('l') ? -90 : 0, q = a * Math.PI / 180;
+          const a = pk.classList.contains('l') ? (rtl ? -90 : 90) : 0, q = a * Math.PI / 180;
           const x = (dx * Math.cos(q) - dy * Math.sin(q)) / d * k, y = (dx * Math.sin(q) + dy * Math.cos(q)) / d * k;
           pupils.forEach(p => p.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`);
         });
@@ -168,7 +176,7 @@
     new IntersectionObserver(es => es.forEach(e => pals.classList.toggle('seen', e.isIntersecting)), { rootMargin: '-20% 0px -45% 0px' }).observe(big);
     const hop = () => { big.classList.remove('hop'); void big.offsetWidth; big.classList.add('hop'); };
     const press = (sel, key, b) => $$(sel, pals).forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); if (key === 'mode') x.classList.toggle('on', on); });
-    const set = () => { img.src = `img/pal-${pals.dataset.pal}${pals.dataset.mode === 'dark' ? '-dark' : ''}.webp`; };
+    const set = () => { img.src = img.getAttribute('src').replace(/pal-[a-z-]+\.webp$/, `pal-${pals.dataset.pal}${pals.dataset.mode === 'dark' ? '-dark' : ''}.webp`); };
     $$('.pal-sw button', pals).forEach(b => b.addEventListener('click', () => { pals.dataset.pal = b.dataset.pal; name.textContent = b.getAttribute('aria-label'); press('.pal-sw button', 'pal', b); set(); hop(); }));
     $$('.seg button', pals).forEach(b => b.addEventListener('click', () => { pals.dataset.mode = b.dataset.mode; press('.seg button', 'mode', b); set(); }));
   }
@@ -176,11 +184,11 @@
   /* images open enlarged; Escape, the button or a click outside closes */
   const lb = document.getElementById('lb');
   if (lb && lb.showModal) {
-    const big = lb.querySelector('img');
+    const big = lb.insertBefore(new Image(), lb.firstChild);
     $$('.shot.zoom img').forEach(img => {
       img.tabIndex = 0;
       img.setAttribute('role', 'button');
-      img.setAttribute('aria-label', 'הגדלה: ' + img.alt);
+      img.setAttribute('aria-label', lb.dataset.zoom + img.alt);
       const open = () => { big.src = img.currentSrc || img.src; big.alt = img.alt; lb.showModal(); };
       img.addEventListener('click', open);
       img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
